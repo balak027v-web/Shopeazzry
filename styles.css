@@ -394,3 +394,48 @@
   @media (prefers-reduced-motion: reduce){
     *{transition:none !important; animation:none !important;}
   }
+
+/* Delivery address */
+.address-trigger{background:transparent;border:0;color:inherit;text-align:left}
+header .address-trigger{color:white;min-height:36px;text-decoration:underline;text-underline-offset:4px}
+#editAddress{color:var(--ink);background:var(--forest-tint);margin:8px 0 16px}
+#selectedAddress,#testNotice,#addressDialog p{overflow-wrap:anywhere;line-height:1.5;margin:10px 0}
+#addressDialog{margin:auto;border:0;border-radius:var(--radius-lg);width:min(440px,94vw);
+  max-height:90dvh;overflow:auto;background:var(--card);color:var(--ink);padding:24px}
+#addressDialog::backdrop{background:rgba(8,30,18,.65)}
+#addressHelp{font-size:.9rem;color:var(--ink-soft)}
+#areaStatus{min-height:3em;padding-top:6px}
+.address-actions{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap}
+#cancelAddress{background:var(--cream-dim);color:var(--ink)}
+button:disabled{opacity:.6;cursor:not-allowed}
+.address-trigger:focus-visible, #addressDialog :focus-visible, .field :focus-visible{
+  outline:3px solid currentColor;outline-offset:3px}
+#addressDialog [hidden]{display:none}
+#addressDialog section{border-block:1px solid var(--line);padding:12px 0;margin:12px 0}
+#bookRows .btn,#newAddress,#storeAddress{background:var(--cream-dim);color:var(--ink);padding:9px 12px;margin:0 5px 6px 0}
+#bookRows p{white-space:pre-line}
+
+/* Customer order history */
+.hero-actions{flex-wrap:wrap}
+#orderHistory{margin:auto;width:min(600px,94vw);max-height:90dvh;overflow:auto;
+  border:0;border-radius:var(--radius-lg);padding:clamp(16px,4vw,28px);
+  background:var(--cream);color:var(--ink);overflow-wrap:anywhere;line-height:1.45}
+#orderHistory::backdrop{background:rgba(8,30,18,.55)}
+#orderHistory [hidden]{display:none}
+.history-top,.history-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#orderHistory .btn{background:var(--forest-tint);color:var(--ink);padding:10px 14px}
+#historyContent article{background:var(--card);padding:18px;border:1px solid var(--line);border-radius:var(--radius-md);margin-top:14px}
+#historyContent h3{font-size:1rem}
+#historyContent p{margin:8px 0}
+#historyContent .btn{display:block;margin-top:14px}
+#orderHistory :focus-visible{outline:3px solid currentColor;outline-offset:2px}
+
+#deliveryWindows{min-width:0;border:1px solid var(--line);border-radius:14px;margin:16px 0;padding:12px;color:var(--ink)}
+#deliveryWindows legend{font-weight:700}
+#deliveryWindows p{font-size:.9rem;line-height:1.45;margin:4px 0 10px}
+#slotOptions label{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
+  border-radius:10px;margin-bottom:10px;padding:12px 10px;font-size:.95rem;line-height:1.45;cursor:pointer}
+#slotOptions input{flex:none;width:18px;height:18px;accent-color:var(--forest)}
+#slotOptions label:has(:checked){border-color:var(--forest);background:var(--forest-tint)}
+#slotOptions label:focus-within{outline:2px solid currentColor;outline-offset:2px}
+#reloadSlots{background:var(--cream-dim);color:var(--ink);padding:10px}

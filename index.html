@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ShopEazzy — groceries at market speed</title>
+<meta name="application-name" content="ShopEazzy">
+<meta property="og:site_name" content="ShopEazzy">
+<title>ShopEazzy — groceries for your home</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -14,14 +16,14 @@
 <header class="top">
   <div class="wrap">
     <div class="top-row">
-      <div class="brand">
-        <div class="mark">🥬</div>
-        <div class="word">Shop<span>Eazzy</span></div>
+      <div class="brand" role="img" aria-label="ShopEazzy">
+        <div class="mark" aria-hidden="true">🥬</div>
+        <div class="word" aria-hidden="true">Shop<span>Eazzy</span></div>
       </div>
-      <div class="locrow">
-        <span class="lbl">🕐 Delivery in <strong id="etaLabel">10 minutes</strong></span>
-        <span class="addr">Home — 12 Marigold Lane, Sector 4</span>
-      </div>
+      <button class="locrow address-trigger" aria-haspopup="dialog">
+        <span class="lbl">Delivery address</span>
+        <span class="addr" data-location>Check your PIN code</span>
+      </button>
       <div class="searchbar">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
         <input id="searchInput" type="text" placeholder="Search for atta, milk, chips…" aria-label="Search products">
@@ -32,7 +34,7 @@
         <span class="n" id="cartCount">0</span>
       </button>
     </div>
-    <div class="mob-loc">🕐 Delivery in <strong id="etaLabelMob">10 min</strong> · Home, Sector 4</div>
+    <button class="mob-loc address-trigger" aria-haspopup="dialog">Delivery address · <strong data-location>Check your PIN code</strong></button>
   </div>
 </header>
 
@@ -40,16 +42,17 @@
   <div class="wrap hero-inner">
     <div class="hero-copy">
       <span class="hero-eyebrow">🌿 Farm-fresh, first thing</span>
-      <h1>Groceries at the speed of a good idea</h1>
-      <p>Pick what's fresh, we'll have it at your door before the kettle boils. Produce sourced daily, priced honestly.</p>
+      <h1>Fresh groceries for your home</h1>
+      <p>Check your PIN code to see whether we cover your area.</p>
       <div class="hero-actions">
-        <button class="btn btn-primary" onclick="document.getElementById('catFruits').scrollIntoView({behavior:'smooth',block:'start'})">Start shopping</button>
+        <button class="btn btn-primary" onclick="document.getElementById('cat-fruits').scrollIntoView({behavior:'smooth',block:'start'})">Start shopping</button>
+        <button class="btn btn-ghost" data-orders aria-haspopup="dialog">My orders</button>
         <button class="btn btn-ghost" onclick="document.getElementById('cat-snacks').scrollIntoView({behavior:'smooth',block:'start'})">Today's deals</button>
       </div>
     </div>
     <div class="hero-clock" aria-hidden="true">
-      <div class="num">10</div>
-      <div class="lbl">minute delivery</div>
+      <div class="lbl">Free delivery from</div>
+      <div class="num">₹199</div>
     </div>
   </div>
 </section>
@@ -66,8 +69,8 @@
 <footer>
   <div class="wrap fgrid">
     <div>
-      <div class="fbrand"><div class="mark">🥬</div><div class="word">ShopEazzy</div></div>
-      <p>Fast grocery delivery for everyday essentials — fruit to fabric softener, delivered while it's still cold.</p>
+      <div class="fbrand" role="img" aria-label="ShopEazzy"><div class="mark" aria-hidden="true">🥬</div><div class="word" aria-hidden="true">ShopEazzy</div></div>
+      <p>Everyday essentials, from fruit to fabric softener.</p>
     </div>
     <div>
       <h3>Company</h3>
@@ -75,7 +78,9 @@
     </div>
     <div>
       <h3>Help</h3>
-      <ul><li>Track order</li><li>Returns & refunds</li><li>Contact support</li><li>FAQs</li></ul>
+      <ul><li><button data-orders aria-haspopup="dialog">Order history</button></li>
+        <li><button data-help="return">Returns</button> / <button data-help="refund">Refunds</button></li>
+        <li><button data-help="support">Contact support</button></li><li><button data-help="faq">FAQs</button></li></ul>
     </div>
     <div>
       <h3>Categories</h3>
@@ -112,6 +117,51 @@
   </div>
 </div>
 
+<dialog id="addressDialog" aria-labelledby="addressTitle" aria-describedby="addressHelp">
+  <form id="addressForm" novalidate>
+    <h2 id="addressTitle">Delivery address</h2>
+    <p id="addressHelp">Test store. Use fictional details only. Only your PIN is sent for the coverage check. Saving to an account stores the address on the server.</p>
+    <section aria-labelledby="bookTitle">
+      <h3 id="bookTitle">Saved addresses</h3>
+      <p id="bookStatus" role="status"></p>
+      <div id="bookRows"></div>
+      <button class="btn" type="button" id="newAddress" hidden>New address</button>
+    </section>
+    <div class="field">
+      <label for="fPin">6-digit PIN code</label>
+      <input id="fPin" type="text" inputmode="numeric" autocomplete="postal-code" required
+             aria-describedby="areaStatus" autofocus>
+    </div>
+    <button class="btn btn-primary" type="submit" id="checkPin">Check availability</button>
+    <p id="areaStatus" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div class="field">
+      <label for="fAddr">Flat or house, street, locality and city</label>
+      <textarea id="fAddr" autocomplete="street-address" rows="3" required maxlength="300"
+                aria-describedby="addressError"></textarea>
+      <p id="addressError" role="alert"></p>
+    </div>
+    <button type="button" class="btn" id="storeAddress" hidden>Save to account</button>
+    <div class="address-actions">
+      <button type="button" class="btn" id="cancelAddress">Cancel</button>
+      <button type="button" class="btn btn-primary" id="saveAddress" disabled>Use once</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="orderHistory" aria-labelledby="historyTitle" aria-describedby="historyHint">
+  <div class="history-top">
+    <h2 id="historyTitle" tabindex="-1">My orders</h2>
+    <button class="btn" id="closeHistory" autofocus>Close</button>
+  </div>
+  <p id="historyHint">Test store only. No real payments, deliveries or live tracking.</p>
+  <div class="history-actions">
+    <button class="btn" id="backHistory" hidden>All orders</button>
+    <button class="btn" id="reloadHistory">Refresh</button>
+  </div>
+  <p id="historyStatus" role="status" aria-live="polite"></p>
+  <div id="historyContent"></div>
+</dialog>
+
 <!-- Checkout drawer -->
 <div class="overlay" id="checkoutOverlay">
   <div class="panel" role="dialog" aria-label="Checkout">
@@ -120,26 +170,28 @@
       <button class="icon-btn" id="closeCheckoutBtn" aria-label="Close checkout">✕</button>
     </div>
     <div class="panel-body">
-      <h3 style="font-size:14.5px;margin-bottom:12px;">Delivery address</h3>
-      <div class="field"><label for="fName">Full name</label><input id="fName" type="text" placeholder="Your name" value="Alex Rivera"></div>
-      <div class="field-row">
-        <div class="field"><label for="fPhone">Phone</label><input id="fPhone" type="tel" placeholder="10-digit number" value="98765 43210"></div>
-        <div class="field"><label for="fPin">Pincode</label><input id="fPin" type="text" placeholder="000000" value="560034"></div>
-      </div>
-      <div class="field"><label for="fAddr">Address</label><textarea id="fAddr" rows="2" placeholder="Flat, street, landmark">12 Marigold Lane, Sector 4</textarea></div>
+      <p id="testNotice" role="status">Checkout unavailable. Use fictional data only.</p>
+      <p id="selectedAddress" role="status">Check your PIN and enter a delivery address to continue.</p>
+      <button class="btn address-trigger" aria-haspopup="dialog" id="editAddress">Add delivery address</button>
+      <div class="field"><label for="fName">Full name</label><input id="fName" required maxlength="300" autocomplete="name"></div>
+      <div class="field"><label for="fPhone">10-digit mobile number</label><input id="fPhone" type="tel" required autocomplete="tel-national"></div>
 
-      <h3 style="font-size:14.5px;margin:18px 0 12px;">Delivery slot</h3>
-      <label class="choice sel" data-group="slot"><input type="radio" name="slot" value="express" checked><span class="cl"><span class="t1">Express — 10 minutes</span><span class="t2">Ready now, dispatched immediately</span></span></label>
-      <label class="choice" data-group="slot"><input type="radio" name="slot" value="scheduled"><span class="cl"><span class="t1">Scheduled — pick a time</span><span class="t2">Choose a slot later today</span></span></label>
+      <fieldset id="deliveryWindows" aria-describedby="slotHint slotStatus">
+        <legend>Delivery window</legend>
+        <p id="slotHint">Test windows in India time (IST). Selecting a window does not reserve it or guarantee delivery.</p>
+        <p id="slotStatus" role="status" aria-live="polite"></p>
+        <div id="slotOptions"></div>
+        <button type="button" class="btn" id="reloadSlots">Refresh windows</button>
+      </fieldset>
 
       <h3 style="font-size:14.5px;margin:18px 0 12px;">Payment method</h3>
-      <label class="choice sel" data-group="pay"><input type="radio" name="pay" value="upi" checked><span class="cl"><span class="t1">UPI</span><span class="t2">Pay via any UPI app</span></span></label>
-      <label class="choice" data-group="pay"><input type="radio" name="pay" value="card"><span class="cl"><span class="t1">Credit / debit card</span><span class="t2">Visa, Mastercard, Rupay</span></span></label>
-      <label class="choice" data-group="pay"><input type="radio" name="pay" value="cod"><span class="cl"><span class="t1">Cash on delivery</span><span class="t2">Pay when it arrives</span></span></label>
+      <label class="choice sel" data-group="pay"><input type="radio" name="pay" value="upi" checked><span class="cl"><span class="t1">UPI</span><span class="t2">Local simulation only</span></span></label>
+      <label class="choice" data-group="pay"><input type="radio" name="pay" value="card"><span class="cl"><span class="t1">Credit / debit card</span><span class="t2">Test cards only</span></span></label>
+      <label class="choice" data-group="pay"><input type="radio" name="pay" value="cod"><span class="cl"><span class="t1">Cash on delivery</span><span class="t2">Test only, no delivery</span></span></label>
     </div>
     <div class="panel-foot">
       <div class="bill-row total"><span>To pay</span><span id="coTotal">₹0</span></div>
-      <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:12px;" id="placeOrderBtn">Place order</button>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:12px;" id="placeOrderBtn" disabled>Submit test order</button>
     </div>
   </div>
 </div>
@@ -147,8 +199,8 @@
 <!-- Success screen -->
 <div class="success" id="successView">
   <div class="ring">✅</div>
-  <h1>Order placed</h1>
-  <p>We're packing your bag now. It'll be on its way before you know it.</p>
+  <h1>Test order confirmed</h1>
+  <p>No money was collected. No delivery will be made.</p>
   <div class="ordno">Order #<span id="orderNo">—</span></div>
   <button class="btn btn-primary" id="continueShoppingBtn">Continue shopping</button>
 </div>
@@ -169,10 +221,23 @@
     {id:"personal", name:"Personal Care", icon:"🧴"},
   ];
 
-  // Base URL of the ShopEazzy backend API. Change this to your deployed
-  // backend's URL (e.g. "https://shopeazzy-api.onrender.com") once it's
-  // hosted. Leave as-is to run fully offline with the bundled data below.
-  const API_BASE = "http://localhost:4000";
+  // Set to the public HTTPS backend origin, without /api, after hosting.
+  const HOSTED_API_ORIGIN = "";
+  function apiOrigin() {
+    if (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) {
+      return "http://localhost:4000";
+    }
+    if (!HOSTED_API_ORIGIN) return null;
+    try {
+      const url = new URL(HOSTED_API_ORIGIN);
+      if (url.protocol === "https:" && !url.username && !url.password &&
+          url.pathname === "/" && !url.search && !url.hash) return url.origin;
+    } catch {
+      // Keep the bundled catalog available if configuration is invalid.
+    }
+    return null;
+  }
+  const API_BASE = apiOrigin();
 
   // Used immediately on load, and as a fallback if the backend can't be
   // reached (e.g. running index.html standalone with no server running).
@@ -288,7 +353,8 @@
     if (qty === 0){
       const btn = document.createElement("button");
       btn.className = "add-btn";
-      btn.textContent = "Add";
+      btn.disabled = p.stock === 0;
+      btn.textContent = btn.disabled ? "Sold out" : "Add";
       btn.setAttribute("aria-label", "Add " + p.name + " to cart");
       btn.addEventListener("click", () => { changeQty(p.id, 1); toast(p.name + " added"); });
       slot.appendChild(btn);
@@ -298,6 +364,7 @@
       step.innerHTML = `<button aria-label="Remove one ${p.name}">−</button><span class="qv">${qty}</span><button aria-label="Add one more ${p.name}">+</button>`;
       const [minus, , plus] = [step.children[0], step.children[1], step.children[2]];
       minus.addEventListener("click", () => changeQty(p.id, -1));
+      plus.disabled = qty >= p.stock;
       plus.addEventListener("click", () => changeQty(p.id, 1));
       slot.appendChild(step);
     }
@@ -347,8 +414,6 @@
     });
   }
 
-  // give hero's first button a real id target
-  document.querySelector('.hero-actions .btn-primary').id = "catFruits";
 
   // ---------- CART UI ----------
   const cartBody = document.getElementById("cartBody");
@@ -415,8 +480,35 @@
   const cartOverlay = document.getElementById("cartOverlay");
   const checkoutOverlay = document.getElementById("checkoutOverlay");
 
-  function openOverlay(el){ el.classList.add("show"); document.body.style.overflow = "hidden"; }
-  function closeOverlay(el){ el.classList.remove("show"); document.body.style.overflow = ""; }
+  let opener;
+  function openOverlay(el){
+    if (!opener) opener = document.activeElement;
+    el.inert = false;
+    el.classList.add("show");
+    document.body.style.overflow = "hidden";
+    el.querySelector("button").focus();
+  }
+  function closeOverlay(el){
+    if (!el.classList.contains("show")) return;
+    el.classList.remove("show");
+    el.inert = true;
+    document.body.style.overflow = "";
+    opener?.focus();
+    opener = null;
+  }
+  for (const overlay of [cartOverlay, checkoutOverlay]) {
+    overlay.inert = true;
+    overlay.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeOverlay(overlay);
+      if (event.key !== "Tab") return;
+      const controls = [...overlay.querySelectorAll("button:enabled,input:enabled")].filter(el => el.getClientRects().length);
+      const first = controls[0], last = controls.at(-1);
+      if (event.shiftKey && event.target === first || !event.shiftKey && event.target === last) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+    });
+  }
 
   document.getElementById("openCartBtn").addEventListener("click", () => openOverlay(cartOverlay));
   document.getElementById("floatViewCart").addEventListener("click", () => openOverlay(cartOverlay));
@@ -427,6 +519,7 @@
     if (cartCount() === 0) return;
     closeOverlay(cartOverlay);
     openOverlay(checkoutOverlay);
+    loadSlots();
   });
   document.getElementById("closeCheckoutBtn").addEventListener("click", () => closeOverlay(checkoutOverlay));
   checkoutOverlay.addEventListener("click", (e) => { if (e.target === checkoutOverlay) closeOverlay(checkoutOverlay); });
@@ -441,22 +534,25 @@
 
   // ---------- PLACE ORDER ----------
   function getCheckoutForm(){
-    const slot = document.querySelector('input[name="slot"]:checked').value;
     const paymentMethod = document.querySelector('input[name="pay"]:checked').value;
     return {
       items: Object.entries(cart).map(([id, qty]) => ({ id: Number(id), qty })),
       customer: {
         name: document.getElementById("fName").value.trim(),
         phone: document.getElementById("fPhone").value.trim(),
-        pincode: document.getElementById("fPin").value.trim(),
-        address: document.getElementById("fAddr").value.trim(),
+        ...(selectedAddress.id ? {} : selectedAddress),
       },
-      slot,
+      slotId: chosenSlot,
+      ...(selectedAddress.id ? {savedAddressId:selectedAddress.id} : {}),
+      expectedTotal: cartTotal() + (cartTotal() >= FREE_DELIVERY_ABOVE ? 0 : DELIVERY_FEE),
       paymentMethod,
     };
   }
 
   function finishOrder(orderNo){
+    attempt = null;
+    loadProductsFromAPI();
+
     document.getElementById("orderNo").textContent = orderNo;
     cart = {};
     saveCart();
@@ -469,53 +565,67 @@
 
   document.getElementById("placeOrderBtn").addEventListener("click", async () => {
     if (cartCount() === 0) return;
+    if (!API_BASE) return toast("Checkout is unavailable. Your cart is saved.");
+    if (submit.disabled || !selectedAddress || checkoutMode === "disabled") return;
+    const phone = document.getElementById("fPhone");
+    phone.setCustomValidity(/^[6-9]\d{9}$/.test(phone.value.replace(/\s/g,"")) ? "" : "Enter a valid 10-digit mobile number.");
+    if (!document.getElementById("fName").reportValidity() || !phone.reportValidity()) return;
+    busy = true;
+    refreshAddress();
     const payload = getCheckoutForm();
     const btn = document.getElementById("placeOrderBtn");
     const originalLabel = btn.textContent;
     btn.disabled = true;
 
-    // Card payments go through Stripe's hosted checkout page — the
-    // backend creates a session and we redirect the browser there.
-    // The order itself only gets recorded once payment succeeds, via
-    // Stripe's success_url (see backend/.env.example / README).
-    if (payload.paymentMethod === "card"){
-      btn.textContent = "Redirecting to payment…";
-      try {
-        const res = await fetch(API_BASE + "/api/create-checkout-session", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ items: payload.items }),
-        });
-        const data = await res.json();
-        if (!res.ok || !data.url) throw new Error(data.error || "Could not start checkout");
-        window.location.href = data.url; // hand off to Stripe
-        return;
-      } catch (err) {
-        console.warn("Stripe checkout unavailable, falling back to order flow:", err);
-        toast("Card payments aren't set up yet — placing order without payment");
-        // fall through to normal order flow below
-      }
-    }
-
-    btn.textContent = "Placing order…";
     try {
-      const res = await fetch(API_BASE + "/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      if (!res.ok) throw new Error("Order request failed");
-      const order = await res.json();
-      finishOrder(order.orderNumber);
-    } catch (err) {
-      // Backend not reachable (e.g. running index.html standalone with no
-      // server, or CORS/network blocked) — fall back to a locally
-      // generated order number so the demo still completes end to end.
-      console.warn("Could not reach backend, falling back to local order:", err);
-      finishOrder("SE" + Math.floor(100000 + Math.random() * 899999));
+      // A lost response may mean the last space is ours. Retry that same POST
+      // before asking for a new quote that would see the window as full.
+      const signature = JSON.stringify(payload);
+      if (attempt?.signature !== signature) {
+        const quote = await request("/quote", payload);
+        if (quote.grandTotal !== payload.expectedTotal) return toast("Prices changed. Refresh your basket.");
+        if (quote.window?.id !== chosenSlot) throw new Error("slot_unavailable");
+        attempt = {key:crypto.randomUUID(),signature};
+      }
+      notice.textContent = "Test only. Delivery time is not confirmed.";
+      const cod = payload.paymentMethod === "cod";
+      const result = await request(cod ? "/orders" : "/create-checkout-session", payload, "POST", {"Idempotency-Key":attempt.key});
+      if (cod) {
+        if (result.test !== true || typeof result.orderNumber !== "string" || !result.orderNumber.trim()) throw new Error();
+        finishOrder(result.orderNumber);
+        return;
+      }
+      if (!result.id) throw new Error();
+      sessionStorage.setItem("testCheckout", result.id);
+      attempt = null;
+      if (result.simulated && checkoutMode === "simulate") {
+        const ok = confirm("Simulate successful " + payload.paymentMethod + " payment? Cancel simulates failure.");
+        await request("/simulate/" + result.id, {status: ok ? "paid" : "failed"});
+        await checkPayment();
+      } else {
+        if (new URL(result.url).origin !== (payload.paymentMethod === "upi" ? upiOrigin : "https://checkout.stripe.com")) throw new Error();
+        location.assign(result.url);
+      }
+    } catch (error) {
+      if (["slot_unavailable","slots_unconfigured","attempt_closed"].includes(error.message)) {
+        attempt = null;
+        notice.textContent = "That booking is unavailable. Check your orders and select another window.";
+        loadSlots();
+      } else if (error.message === "checkout_pending") {
+        notice.textContent = "Checkout is processing. Retry unchanged or check My orders.";
+      } else if (selectedAddress?.id && ["address_unavailable","authentication_required"].includes(error.message)) {
+        selectedAddress = null;
+        notice.textContent = "Order unconfirmed. Reopen your address book and check your selection.";
+      } else if (areaErrors.has(error.message)) {
+        selectedAddress = null;
+        notice.textContent = areaErrors.get(error.message) + " Check your address again.";
+      } else {
+        notice.textContent = "Test order unconfirmed. Check your details, stock and connection. Cart retained.";
+      }
     } finally {
+      busy = false;
       btn.textContent = originalLabel;
-      btn.disabled = false;
+      refreshAddress();
     }
   });
 
@@ -541,20 +651,9 @@
     toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
   }
 
-  // ---------- COUNTDOWN (decorative) ----------
-  let secondsLeft = 10*60;
-  function tickClock(){
-    secondsLeft = Math.max(0, secondsLeft - 1);
-    const m = Math.floor(secondsLeft/60);
-    if (m !== lastMinuteShown){
-      lastMinuteShown = m;
-    }
-  }
-  let lastMinuteShown = 10;
-  setInterval(tickClock, 1000);
-
   // ---------- LOAD PRODUCTS FROM BACKEND ----------
   async function loadProductsFromAPI(){
+    if (!API_BASE) return;
     try {
       const res = await fetch(API_BASE + "/api/products");
       if (!res.ok) throw new Error("Bad response from /api/products");
@@ -571,11 +670,525 @@
     }
   }
 
+  let checkoutMode = "disabled", upiOrigin = null;
+  const notice = document.getElementById("testNotice");
+  const submit = document.getElementById("placeOrderBtn");
+  // Keep the committed address in memory. Cancel discards only the draft.
+  const dialog = document.getElementById("addressDialog");
+  const pin = document.getElementById("fPin");
+  const street = document.getElementById("fAddr");
+  const area = document.getElementById("areaStatus");
+  const addressError = document.getElementById("addressError");
+  const saveAddress = document.getElementById("saveAddress");
+  const areaErrors = new Map([
+    ["invalid_pin", "Enter a 6-digit PIN that starts with 1–9."],
+    ["unsupported_pin", "We do not deliver to this PIN code."],
+    ["coverage_unconfigured", "Delivery areas have not been configured."]
+  ]);
+  let selectedAddress = null, verifiedPin = "", revision = 0;
+  let checkoutReady = false, busy = false;
+
+  const slotOptions = document.getElementById("slotOptions");
+  const slotStatus = document.getElementById("slotStatus");
+  const reloadSlots = document.getElementById("reloadSlots");
+  const indiaTime = new Intl.DateTimeFormat("en-IN",{
+    timeZone:"Asia/Kolkata",day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"
+  });
+  function windowLabel(slot) {
+    return indiaTime.formatRange(new Date(slot.start),new Date(slot.end));
+  }
+  let chosenSlot = null, slotPin, slotVersion = 0, attempt = null;
+
+  function updateSlotControls() {
+    reloadSlots.disabled = busy || !selectedAddress || !API_BASE;
+    slotOptions.querySelectorAll("input").forEach(input => {
+      input.disabled = busy || input.dataset.full === "true";
+    });
+    submit.disabled = busy || !checkoutReady || !selectedAddress || !chosenSlot ||
+      slotPin !== selectedAddress.pincode || Boolean(sessionStorage.getItem("testCheckout"));
+  }
+
+  async function loadSlots() {
+    const version = ++slotVersion;
+    slotPin = selectedAddress?.pincode;
+    chosenSlot = null;
+    slotOptions.replaceChildren();
+    updateSlotControls();
+    if (!API_BASE || !slotPin) {
+      slotStatus.textContent = API_BASE ? "Select a checked address first." : "Delivery API unavailable.";
+      return;
+    }
+    slotStatus.textContent = "Checking windows…";
+    try {
+      const data = await request("/delivery-slots",{pincode:slotPin});
+      if (version !== slotVersion) return;
+      if (data.pincode !== slotPin || !Array.isArray(data.slots)) throw new Error();
+      const choices = document.createDocumentFragment();
+      let open = false;
+      for (const slot of data.slots) {
+        if (typeof slot.id !== "string" || !slot.id || !Number.isSafeInteger(slot.remaining) ||
+            slot.remaining < 0 || !(Date.parse(slot.start) < Date.parse(slot.end))) throw new Error();
+        const label = document.createElement("label");
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "deliveryWindow";
+        radio.value = slot.id;
+        radio.dataset.full = String(!slot.remaining);
+        radio.onchange = () => {
+          if (version !== slotVersion || !radio.checked || !slot.remaining) return;
+          chosenSlot = slot.id;
+          updateSlotControls();
+        };
+        label.append(radio,document.createTextNode(windowLabel(slot) +
+          (slot.remaining ? " · " + slot.remaining + " remaining" : " · Full")));
+        choices.append(label);
+        if (slot.remaining) open = true;
+      }
+      slotOptions.append(choices);
+      slotStatus.textContent = open ? "Choose a window for PIN " + slotPin + "." :
+        "No windows available for this PIN. Try refreshing later.";
+      updateSlotControls();
+    } catch (error) {
+      if (version !== slotVersion) return;
+      slotStatus.textContent = areaErrors.get(error.message) ||
+        (error.message === "slots_unconfigured" ? "Delivery windows are not configured." :
+          "Could not load delivery windows. Refresh to retry.");
+    }
+  }
+  reloadSlots.onclick = loadSlots;
+
+  function refreshAddress() {
+    document.querySelectorAll("[data-location]").forEach(el => {
+      el.textContent = selectedAddress ? selectedAddress.pincode + " · Edit" : "Check your PIN code";
+    });
+    document.querySelectorAll(".address-trigger").forEach(el => el.disabled = busy);
+    document.getElementById("editAddress").textContent = selectedAddress ? "Edit delivery address" : "Add delivery address";
+    document.getElementById("selectedAddress").textContent = selectedAddress
+      ? selectedAddress.address + " · " + selectedAddress.pincode
+      : "Check your PIN and enter a delivery address to continue.";
+    if (slotPin !== selectedAddress?.pincode) loadSlots();
+    updateSlotControls();
+  }
+
+  function resetPin() {
+    revision++;
+    verifiedPin = "";
+    saveAddress.disabled = true;
+    area.textContent = API_BASE ? "" : "Delivery API is not configured. Coverage cannot be checked.";
+    pin.removeAttribute("aria-invalid");
+  }
+  document.querySelectorAll(".address-trigger").forEach(button => {
+    button.addEventListener("click", () => {
+      pin.value = selectedAddress?.id ? "" : selectedAddress?.pincode || "";
+      street.value = selectedAddress?.id ? "" : selectedAddress?.address || "";
+      addressError.textContent = "";
+      street.removeAttribute("aria-invalid");
+      resetPin();
+      dialog.showModal();
+      loadBook();
+    });
+  });
+  pin.addEventListener("input", resetPin);
+  dialog.addEventListener("close", () => {
+    resetPin();
+    clearBook();
+    pin.value = street.value = "";
+  });
+  document.getElementById("cancelAddress").onclick = () => dialog.close();
+  document.getElementById("addressForm").onsubmit = async event => {
+    event.preventDefault();
+    resetPin();
+    const check = revision;
+    const value = pin.value.trim();
+    if (!/^[1-9]\d{5}$/.test(value)) {
+      area.textContent = areaErrors.get("invalid_pin");
+      pin.setAttribute("aria-invalid","true");
+      pin.focus();
+      return;
+    }
+    if (!API_BASE) return;
+    area.textContent = "Checking delivery coverage…";
+    try {
+      const result = await request("/serviceability", {pincode:value});
+      if (check !== revision || !dialog.open) return;
+      if (result.pincode !== value || typeof result.serviceable !== "boolean") throw new Error();
+      if (!result.serviceable) throw new Error("unsupported_pin");
+      verifiedPin = value;
+      saveAddress.disabled = false;
+      area.textContent = "PIN " + value + " is covered. Delivery time is not confirmed.";
+    } catch (error) {
+      if (check !== revision) return;
+      area.textContent = areaErrors.get(error.message) || "Coverage check unavailable. Please try again.";
+    }
+  };
+  function draftAddress() {
+    if (!verifiedPin || verifiedPin !== pin.value.trim()) return;
+    const address = street.value.trim();
+    if (!/\p{L}/u.test(address) || address.length > 300) {
+      addressError.textContent = "Enter a street address including your locality and city.";
+      street.setAttribute("aria-invalid","true");
+      street.focus();
+      return;
+    }
+    return {pincode:verifiedPin, address};
+  }
+  function selectAddress(value) {
+    selectedAddress = value;
+    if (checkoutReady) notice.textContent = "Test mode only. No real payments or deliveries.";
+    loadSlots();
+    dialog.close();
+    refreshAddress();
+  };
+  saveAddress.onclick = () => {
+    const value = draftAddress();
+    if (value) selectAddress(value);
+  };
+  street.oninput = () => {
+    addressError.textContent = "";
+    street.removeAttribute("aria-invalid");
+  };
+
+  const bookPath = "/account/addresses";
+  const bookStatus = document.getElementById("bookStatus");
+  const bookRows = document.getElementById("bookRows");
+  const storeAddress = document.getElementById("storeAddress");
+  const newAddress = document.getElementById("newAddress");
+  let editing = null, bookVersion = 0;
+
+  function clearBook() {
+    bookVersion++;
+    editing = null;
+    saveAddress.hidden = false;
+    bookRows.replaceChildren();
+    storeAddress.hidden = newAddress.hidden = true;
+    storeAddress.textContent = "Save to account";
+  }
+
+  function editDraft(row) {
+    resetPin();
+    editing = row?.id || null;
+    saveAddress.hidden = Boolean(editing);
+    pin.value = row?.pincode || "";
+    street.value = row?.address || "";
+    addressError.textContent = "";
+    street.removeAttribute("aria-invalid");
+    storeAddress.textContent = editing ? "Update saved address" : "Save to account";
+    bookStatus.textContent = "Check the PIN before saving.";
+    pin.focus();
+  }
+  newAddress.onclick = () => editDraft(null);
+
+  async function loadBook(message) {
+    clearBook();
+    const version = bookVersion;
+    bookStatus.textContent = "Saved addresses unavailable. You can enter a one-time address.";
+    if (!API_BASE) return;
+    try {
+      const {addresses} = await request(bookPath);
+      if (version !== bookVersion || !dialog.open) return;
+      if (selectedAddress?.id) {
+        selectedAddress = addresses.find(row => row.id === selectedAddress.id) || null;
+        refreshAddress();
+      }
+      bookStatus.textContent = message || (addresses.length ? "Your address book" : "No saved addresses yet.");
+      storeAddress.hidden = newAddress.hidden = false;
+      for (const row of addresses) {
+        const item = document.createElement("div");
+        const label = document.createElement("p");
+        label.textContent = row.address + " · " + row.pincode;
+        item.append(label);
+        for (const action of ["Use", "Edit", "Delete"]) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "btn";
+          button.textContent = action;
+          button.setAttribute("aria-label",action + " address " + (bookRows.childElementCount + 1));
+          button.onclick = () => bookAction(action,row.id);
+          item.append(button);
+        }
+        bookRows.append(item);
+      }
+    } catch (error) {
+      if (version !== bookVersion) return;
+      if (selectedAddress?.id) { selectedAddress = null; refreshAddress(); }
+      if (error.message === "authentication_required") bookStatus.textContent =
+        "No signed-in account. One-time addresses are available.";
+    }
+  }
+
+  async function bookAction(action,id) {
+    const draft = action === "Save" ? draftAddress() : null;
+    if (action === "Save" && !draft) {
+      if (!verifiedPin) area.textContent = "Check availability first.";
+      return;
+    }
+    if (action === "Delete" && !confirm("Delete this saved address?")) return;
+    const version = ++bookVersion;
+    const path = id ? bookPath + "/" + encodeURIComponent(id) : bookPath;
+    const current = () => version === bookVersion && dialog.open;
+    const form = document.getElementById("addressForm");
+    form.inert = true;
+    try {
+      if (action === "Delete") {
+        await request(path, null, "DELETE");
+        if (!current()) return;
+        if (selectedAddress?.id === id) { selectedAddress = null; refreshAddress(); }
+        editDraft(null);
+        await loadBook("Address deleted.");
+        return;
+      }
+      const row = await request(path, draft, draft ? (id ? "PUT" : "POST") : "GET");
+      if (!current()) return;
+      if (action === "Edit") {
+        form.inert = false;
+        editDraft(row);
+        return;
+      }
+      if (action === "Use") {
+        const check = await request("/serviceability",{pincode:row.pincode});
+        if (!current()) return;
+        if (check.serviceable !== true || check.pincode !== row.pincode) throw new Error("unsupported_pin");
+      }
+      selectAddress(row);
+    } catch (error) {
+      if (!current()) return;
+      if (areaErrors.has(error.message)) {
+        bookStatus.textContent = areaErrors.get(error.message);
+        if (selectedAddress?.id === id) { selectedAddress = null; refreshAddress(); }
+      }
+      else {
+        clearBook();
+        pin.value = street.value = "";
+        resetPin();
+        if (selectedAddress?.id) { selectedAddress = null; refreshAddress(); }
+        bookStatus.textContent = "Address book unavailable. Reopen to refresh.";
+      }
+    } finally {
+      form.inert = false;
+    }
+  }
+  storeAddress.onclick = () => bookAction("Save",editing);
+
+  async function request(path, body, method = body ? "POST" : "GET", extraHeaders = {}) {
+    const res = await fetch(API_BASE + "/api" + path, {
+      method, cache:"no-store", signal:AbortSignal.timeout(10000),
+      ...(body ? {headers:{"Content-Type":"application/json",...extraHeaders},body:JSON.stringify(body)} : {})
+    });
+    if (!res.ok) {
+      const failure = await res.json().catch(() => null);
+      throw new Error(failure?.error || "Checkout unavailable");
+    }
+    return res.status === 204 ? null : res.json();
+  }
+
+  async function checkPayment() {
+    const id = sessionStorage.getItem("testCheckout");
+    if (!id) return;
+    const url = new URL(location.href);
+    const cancelled = url.searchParams.get("payment") === "cancelled";
+    url.searchParams.delete("payment");
+    history.replaceState(null, "", url);
+    for (let attempt = 0; attempt < 6; attempt++) {
+      let result;
+      try { result = await request("/checkout/" + encodeURIComponent(id)); }
+      catch {
+        sessionStorage.removeItem("testCheckout");
+        notice.textContent = "Payment status unavailable. Check My orders before retrying.";
+        return;
+      }
+      if (result.test === true && (result.status === "paid" || (checkoutMode === "simulate" && result.status === "simulated_paid"))) {
+        sessionStorage.removeItem("testCheckout");
+        finishOrder(id);
+        return;
+      }
+      if (cancelled || ["expired","failed","simulated_failed"].includes(result.status)) {
+        sessionStorage.removeItem("testCheckout");
+        toast("Payment unconfirmed. Check My orders. Cart saved.");
+        return;
+      }
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    }
+    notice.textContent = "Test payment pending. Refresh to check again.";
+    toast(notice.textContent);
+  }
+
+  async function setupCheckout() {
+    submit.disabled = true;
+    if (!API_BASE) {
+      notice.textContent = "Delivery API is not configured. Checkout unavailable.";
+      return;
+    }
+    try {
+      const config = await request("/checkout");
+      const {mode} = config;
+      upiOrigin = config.upiOrigin;
+      if (!["simulate","stripe-test","upi-test","cod-test"].includes(mode)) {
+        notice.textContent = "Checkout is disabled. You can still check your PIN.";
+        return;
+      }
+      checkoutMode = mode;
+      notice.textContent = "Test mode only. Use fictional data. No real payments or deliveries.";
+      const signedIn = await request("/account").then(account => Boolean(account.id)).catch(() => false);
+      if (!signedIn) notice.textContent = "Guest test checkout. No payment, delivery or account history.";
+      const methods = { upi: signedIn && (mode === "simulate" || config.upi),
+        card: signedIn && (mode === "simulate" || mode === "stripe-test"), cod: true };
+      for (const [method, enabled] of Object.entries(methods)) {
+        const radio = document.querySelector('input[value="' + method + '"]');
+        radio.disabled = !enabled;
+        if (!enabled) radio.closest("label").style.display = "none";
+        if (method === "upi" && config.upi) radio.closest("label").querySelector(".t2").textContent = "Provider sandbox only";
+      }
+      document.querySelector('input[name="pay"]:enabled').click();
+      if (signedIn) await checkPayment();
+      else sessionStorage.removeItem("testCheckout");
+      checkoutReady = true;
+      refreshAddress();
+    } catch {
+      toast("Checkout unavailable. Cart saved.");
+    }
+  }
+
+  const ordersDialog = document.getElementById("orderHistory");
+  const historyTitle = document.getElementById("historyTitle");
+  const historyStatus = document.getElementById("historyStatus");
+  const historyContent = document.getElementById("historyContent");
+  const backHistory = document.getElementById("backHistory");
+  let historyRevision = 0, detailId = null;
+
+  function appendText(parent,tag,text) {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    parent.append(el);
+    return el;
+  }
+  const paymentLabels = new Map([
+    ["pending","Pending"],["simulating","Simulation pending"],["simulated_paid","Simulated success"],
+    ["simulated_failed","Simulation failed"],["paid","Paid in sandbox"],["failed","Failed"],["expired","Expired"]
+  ]);
+  const deliveryLabels = new Map([
+    ["ready","Ready"],["blocked","Blocked"],["test_dispatched","Test dispatched"],
+    ["test_delivered","Test delivered"],["cancelled","Cancelled"]
+  ]);
+  const decisionLabels = new Map([
+    ["dispatch","Test dispatch recorded"],["deliver","Test delivery recorded"],
+    ["cancel-cod","COD cancellation recorded"],["approve-refund","Refund approved for testing"],
+    ["reject-refund","Refund rejected"]
+  ]);
+  function recordedDate(value) {
+    if (value == null || !Number.isFinite(new Date(value).getTime())) return "Time unavailable";
+    return new Date(value).toLocaleString();
+  }
+  function money(amount) {
+    return Number.isFinite(amount) ? "₹" + amount : "Unavailable";
+  }
+  function renderOrder(order,detail) {
+    if (!order || order.test !== true || !order.id) throw new Error();
+    const card = document.createElement("article");
+    appendText(card,"h3","Order " + order.id);
+    appendText(card,"p","Created · " + recordedDate(order.createdAt));
+    const payment = order.method === "cod" ? "Cash on delivery · collection unrecorded"
+      : paymentLabels.get(order.payment) || "Unavailable";
+    appendText(card,"p","Payment · " + payment);
+    appendText(card,"p","Fulfillment · " + (deliveryLabels.get(order.delivery) || "Unavailable"));
+    appendText(card,"strong","Total · " + money(order.grandTotal));
+    if (!detail) {
+      const button = appendText(card,"button","View details");
+      button.className = "btn";
+      button.setAttribute("aria-label","View details for order " + order.id);
+      button.onclick = () => loadHistory(order.id);
+    } else {
+      if (order.settledAt != null) appendText(card,"p","Payment state recorded · " + recordedDate(order.settledAt));
+      if (order.window) appendText(card,"p","Selected test window (IST) · " + windowLabel(order.window));
+      if (order.requestedFor) appendText(card,"p","Requested time only · " + recordedDate(order.requestedFor));
+      const refund = new Map([["none","No decision recorded"],["approved","Approved only"],["rejected","Rejected"]]);
+      appendText(card,"p","Refund decision · " + (refund.get(order.refund) || "Unavailable"));
+      appendText(card,"h4","Basket");
+      if (order.items?.length) {
+        const list = appendText(card,"ul","");
+        for (const line of order.items) appendText(list,"li",line.name + " · " + line.unit + " × " + line.qty + " at " + money(line.price));
+      } else appendText(card,"p","Item details unavailable.");
+      appendText(card,"p","Items " + money(order.itemTotal) + " · Delivery fee " + money(order.deliveryFee));
+      appendText(card,"h4","Recorded updates");
+      if (!order.decisions?.length) appendText(card,"p","No dispatch or refund decisions recorded.");
+      for (const record of order.decisions || []) {
+        appendText(card,"p",(decisionLabels.get(record.action) || "Update unavailable") + " · " + recordedDate(record.time));
+      }
+    }
+    historyContent.append(card);
+  }
+
+  async function loadHistory(id = null) {
+    const version = ++historyRevision;
+    detailId = id;
+    historyContent.replaceChildren();
+    historyTitle.textContent = id ? "Order details" : "My orders";
+    backHistory.hidden = !id;
+    ordersDialog.scrollTop = 0;
+    historyTitle.focus();
+    historyStatus.textContent = "Loading orders…";
+    if (!API_BASE) {
+      historyStatus.textContent = "Order history unavailable. Store API is not configured.";
+      return;
+    }
+    try {
+      const result = await request("/account/orders" + (id ? "/" + encodeURIComponent(id) : ""));
+      if (version !== historyRevision || !ordersDialog.open) return;
+      if (id) {
+        if (result.id !== id) throw new Error();
+        renderOrder(result,true);
+        historyStatus.textContent = "Order details loaded.";
+      } else {
+        if (!Array.isArray(result.orders)) throw new Error();
+        for (const row of result.orders) renderOrder(row,false);
+        historyStatus.textContent = result.orders.length ? "Newest first" : "No orders saved to this account.";
+      }
+    } catch (error) {
+      if (version !== historyRevision) return;
+      historyContent.replaceChildren();
+      historyStatus.textContent = ["authentication_required","customer_required"].includes(error.message)
+        ? "A verified customer account is required. Guest orders are private."
+        : "Order information unavailable. Refresh to try again.";
+    }
+  }
+  document.querySelectorAll("[data-orders]").forEach(button => button.onclick = () => {
+    ordersDialog.showModal();
+    loadHistory();
+  });
+  document.getElementById("closeHistory").onclick = () => ordersDialog.close();
+  document.getElementById("reloadHistory").onclick = () => loadHistory(detailId);
+  backHistory.onclick = () => loadHistory();
+  ordersDialog.onclose = () => {
+    historyRevision++;
+    detailId = null;
+    historyContent.replaceChildren();
+    historyStatus.textContent = "";
+  };
+
+  document.querySelectorAll("[data-help]").forEach(button => {
+    button.onclick = async () => {
+      const kind = button.dataset.help;
+      if (kind === "faq") return alert("Test store only. Delivery is ₹15 and free from ₹199. No payments, refunds or deliveries are executed.");
+      if (!API_BASE) return toast("Backend unavailable");
+      const id = prompt("Enter a reference from My orders. Account access required.");
+      if (!id || !/^[a-f0-9-]{36}$/.test(id)) return;
+      const path = "/checkout/" + id;
+      try {
+        const message = prompt("Test " + kind + " request. Use fictional details only.");
+        if (!message) return;
+        await request(path + "/requests", { kind, message });
+        toast("Test request recorded only. No action taken.");
+      } catch {
+        toast("Check the test reference and request eligibility.");
+      }
+    };
+  });
+
   // ---------- INIT ----------
   renderCats();
   renderSections();
   refreshCartUI();
   loadProductsFromAPI();
+  setupCheckout();
 
 })();
 </script>
