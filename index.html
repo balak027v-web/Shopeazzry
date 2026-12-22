@@ -46,6 +46,7 @@
       <p>Check your PIN code to see whether we cover your area.</p>
       <div class="hero-actions">
         <button class="btn btn-primary" onclick="document.getElementById('cat-fruits').scrollIntoView({behavior:'smooth',block:'start'})">Start shopping</button>
+        <button class="btn btn-ghost" id="openLogin" aria-haspopup="dialog">Sign in</button>
         <button class="btn btn-ghost" data-orders aria-haspopup="dialog">My orders</button>
         <button class="btn btn-ghost" onclick="document.getElementById('cat-snacks').scrollIntoView({behavior:'smooth',block:'start'})">Today's deals</button>
       </div>
@@ -207,6 +208,42 @@
 
 <div class="toast" id="toast"></div>
 
+<dialog id="loginBox" aria-labelledby="loginTitle">
+  <button id="dismissLogin" aria-label="Close account dialog">×</button>
+  <small>ShopEazzy</small>
+  <h2 id="loginTitle">Welcome</h2>
+  <p id="loginMessage" role="status"></p>
+  <div id="providers" hidden>
+    <button id="googleLogin">Continue with Google</button>
+    <button id="phoneLogin">Use mobile OTP</button>
+    <form id="emailForm">
+      <label>Email<input id="loginEmail" type="email" autocomplete="email" required></label>
+      <label>Password<input id="loginPassword" type="password" autocomplete="current-password" required></label>
+      <button class="primary">Sign in with email</button>
+      <button id="register" type="button">Create account</button>
+      <button id="resetPassword" type="button">Forgot password?</button>
+    </form>
+    <form id="phoneForm" hidden>
+      <label>Indian mobile number (+91)<input id="mobileNumber" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" autocomplete="tel-national" required></label>
+      <p>Google processes your number for abuse prevention. SMS charges may apply.</p>
+      <div id="captcha"></div>
+      <label id="otpField" hidden>SMS code<input id="otpCode" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"></label>
+      <button class="primary" id="sendCode">Send OTP</button>
+    </form>
+  </div>
+  <div id="profilePanel" hidden>
+    <p id="profileIdentity"></p>
+    <form id="profileForm">
+      <label>Display name<input id="profileName" maxlength="60" autocomplete="name" required></label>
+      <button class="primary">Save name</button>
+    </form>
+    <button id="profileAddresses">Delivery addresses</button>
+    <button id="profileOrders">My orders</button>
+    <button id="logout">Sign out</button>
+  </div>
+  <button id="guestBrowse">Continue as guest</button>
+</dialog>
+<script src="./login.js"></script>
 <script>
 (function(){
   "use strict";
@@ -238,6 +275,7 @@
     return null;
   }
   const API_BASE = apiOrigin();
+  const customerSession = window.setupLogin?.(API_BASE);
 
   // Used immediately on load, and as a fallback if the backend can't be
   // reached (e.g. running index.html standalone with no server running).
@@ -972,7 +1010,10 @@
   async function request(path, body, method = body ? "POST" : "GET", extraHeaders = {}) {
     const res = await fetch(API_BASE + "/api" + path, {
       method, cache:"no-store", signal:AbortSignal.timeout(10000),
-      ...(body ? {headers:{"Content-Type":"application/json",...extraHeaders},body:JSON.stringify(body)} : {})
+      redirect:"error",
+      headers:{...(body ? {"Content-Type":"application/json"} : {}),...extraHeaders,
+        ...await customerSession?.headers()},
+      ...(body ? {body:JSON.stringify(body)} : {})
     });
     if (!res.ok) {
       const failure = await res.json().catch(() => null);
