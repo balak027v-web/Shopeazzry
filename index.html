@@ -194,6 +194,11 @@
     </div>
     <div class="panel-body">
       <p id="testNotice" role="status">Checkout unavailable. Use fictional data only.</p>
+      <section class="reviewBox" aria-labelledby="reviewHeading">
+        <div class="reviewLine"><h3 id="reviewHeading">Your basket</h3><button id="reviewEdit" type="button">Edit cart</button></div>
+        <div id="reviewLines"></div>
+      </section>
+      <h3>Delivery details</h3>
       <p id="selectedAddress" role="status">Check your PIN and enter a delivery address to continue.</p>
       <button class="btn address-trigger" aria-haspopup="dialog" id="editAddress">Add delivery address</button>
       <div class="field"><label for="fName">Full name</label><input id="fName" required maxlength="300" autocomplete="name"></div>
@@ -499,6 +504,7 @@
       catch {toast("Wishlist available in this tab only");}
       heart.setAttribute("aria-pressed",saved.has(p.id));
       updateSaved();
+      refreshCartUI();
       if (activeCat==="saved") renderSections();
     };
     const slot = card.querySelector(".qty-slot");
@@ -607,6 +613,41 @@
   const cartFoot = document.getElementById("cartFoot");
   const floatbar = document.getElementById("floatbar");
 
+  // Editorial pairings. No purchase tracking or account history required.
+  const pairings = [[1,2,7],[3,2,6],[4,9],[6,12],[9,21],[10,13,11],[14,7],[16,22],[15,19]];
+  function suggestExtras(){
+    if (!catalogueLoaded) return;
+    const suggestions = new Map();
+    function suggest(id,reason){
+      const item = productById(id);
+      if (!cart[id] && item?.stock > 0 && !suggestions.has(item)) suggestions.set(item,reason);
+    }
+    for (const id of saved) suggest(id,"Wishlist on this browser");
+    for (const group of pairings) {
+      const match = group.find(id=>cart[id] && productById(id));
+      if (match) for (const id of group) suggest(id,"Pairs with "+productById(match).name);
+    }
+    if (!suggestions.size) return;
+    const box = appendText(cartBody,"section","");
+    box.className = "reviewBox";
+    appendText(box,"h3","You might also like");
+    for (const [item,reason] of [...suggestions].slice(0,3)){
+      const row = appendText(box,"div","");
+      row.className = "reviewLine extra";
+      row.innerHTML = picture(item);
+      const info = appendText(row,"div","");
+      appendText(info,"small",reason);
+      appendText(info,"strong",item.name);
+      appendText(info,"span",item.unit+" · ₹"+item.price);
+      const add = appendText(row,"button","Add");
+      add.setAttribute("aria-label","Add "+item.name+" for ₹"+item.price);
+      add.onclick = () => {
+        changeQty(item.id,1);
+        byId("checkoutBtn").focus();
+        toast(item.name+" added");
+      };
+    }
+  }
   function refreshCartUI(){
     const count = cartCount();
     const total = cartTotal();
@@ -618,6 +659,14 @@
 
     // cart drawer body
     cartBody.innerHTML = "";
+    const review = byId("reviewLines");
+    review.replaceChildren();
+    function reviewLine(label,amount){
+      const line = appendText(review,"div","");
+      line.className = "reviewLine";
+      appendText(line,"span",label);
+      appendText(line,"strong","₹"+amount);
+    }
     const entries = Object.entries(cart);
     if (entries.length === 0){
       cartBody.innerHTML = `
@@ -644,10 +693,13 @@
         `;
         renderQtyControl(row.querySelector(".qty-slot"), p);
         cartBody.appendChild(row);
+        reviewLine(qty+" × "+p.name+" · "+p.unit,p.price*qty);
       });
       cartFoot.style.display = "block";
       const deliveryFee = total >= FREE_DELIVERY_ABOVE ? 0 : DELIVERY_FEE;
       const grand = total + deliveryFee;
+      reviewLine("Estimated delivery fee",deliveryFee);
+      suggestExtras();
       document.getElementById("sumItems").textContent = "₹" + total;
       document.getElementById("sumDelivery").textContent = deliveryFee === 0 ? "Free" : "₹" + deliveryFee;
       document.getElementById("sumTotal").textContent = "₹" + grand;
@@ -699,6 +751,10 @@
   document.getElementById("closeCartBtn").addEventListener("click", () => closeOverlay(cartOverlay));
   cartOverlay.addEventListener("click", (e) => { if (e.target === cartOverlay) closeOverlay(cartOverlay); });
 
+  byId("reviewEdit").onclick = () => {
+    closeOverlay(checkoutOverlay);
+    openOverlay(cartOverlay);
+  };
   document.getElementById("checkoutBtn").addEventListener("click", () => {
     if (cartCount() === 0) return;
     closeOverlay(cartOverlay);
