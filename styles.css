@@ -529,3 +529,13 @@ button:disabled{opacity:.6;cursor:not-allowed}
 #reviewLines .reviewLine:last-child{border-top:1px solid var(--line);margin-top:12px}
 #checkoutOverlay #testNotice{border-left:4px solid #dda338;padding:4px 12px;font-weight:600}
 @media(max-width:360px){.extra img{display:none}.reviewBox{padding:10px}}
+
+#collections{flex-wrap:wrap}
+#recentTab[hidden],#gallery[hidden],#gallery button[hidden]{display:none}
+.recentInfo,#gallery{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.recentInfo{justify-content:space-between;margin-bottom:16px;font-size:14px;color:var(--ink-soft)}
+.recentInfo button{border:none;background:var(--cream);color:var(--ink);font-weight:700;padding:11px 16px;border-radius:18px}
+#gallery{justify-content:center;margin:8px 0}
+#gallery button{background:white;padding:2px;border:2px solid transparent;border-radius:12px}
+#gallery button[aria-pressed=true]{border-color:#168553}
+#gallery img{display:block;width:42px;height:42px;object-fit:contain;border-radius:8px}

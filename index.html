@@ -68,6 +68,7 @@
 
   <div id="collections" aria-label="Product collections">
     <button data-filter="all">Top picks</button><button data-filter="deals">Deals</button><button data-filter="fresh">Fresh produce</button>
+    <button id="recentTab" data-filter="recent" hidden>Recently viewed</button>
   </div>
   <div id="productSections"></div>
 </main>
@@ -127,6 +128,7 @@
 <dialog id="details" aria-labelledby="detailName">
   <button id="detailClose" class="icon-btn" aria-label="Close product details" autofocus>✕</button>
   <button id="detailPhoto" aria-label="Zoom product image" aria-pressed="false"></button>
+  <div id="gallery" role="group" aria-label="Product photos" hidden></div>
   <small>Illustrative image</small>
   <h2 id="detailName"></h2>
   <p id="detailUnit"></p>
@@ -448,11 +450,63 @@
   byId("detailPhoto").onclick = function(){
     this.setAttribute("aria-pressed",this.getAttribute("aria-pressed") !== "true");
   };
+  let recent = [];
+  const recentTab = byId("recentTab");
+  details.addEventListener("close",()=>{
+    if (activeCat !== "recent" || search.value.trim()) return;
+    const opener = document.activeElement.closest("[data-pid]");
+    renderSections();
+    if (opener) sectionsRoot.querySelector('[data-pid="'+opener.dataset.pid+'"] .inspect')?.focus();
+  });
+
+  function populateGallery(p,photo){
+    const gallery = byId("gallery");
+    gallery.hidden = true;
+    gallery.replaceChildren();
+    // Optional catalogue images are storefront-local WebP filenames.
+    const extras = Array.isArray(p.images) ? p.images.filter(name =>
+      typeof name === "string" && /^[a-z0-9_-]{1,80}\.webp$/i.test(name)).map(name=>"images/"+name) : [];
+    const sources = [...new Set([photo.firstChild?.getAttribute("src"),...extras].filter(Boolean))].slice(0,6);
+    function select(button){
+      photo.replaceChildren(button.firstChild.cloneNode());
+      photo.hidden = false;
+      photo.setAttribute("aria-pressed","false");
+      for (const option of gallery.children) option.setAttribute("aria-pressed",option===button);
+    }
+    sources.forEach((src,i)=>{
+      const button = document.createElement("button");
+      button.setAttribute("aria-label","View photo "+(i+1)+" of "+p.name);
+      button.setAttribute("aria-pressed","false");
+      button.hidden = true;
+      const img = new Image();
+      img.alt = "";
+      img.onload = ()=>{
+        if (button.parentNode !== gallery) return;
+        button.hidden = false;
+        if (!gallery.querySelector('[aria-pressed=true]') || (i===0 && !gallery.matches(":focus-within"))) select(button);
+        gallery.hidden = gallery.querySelectorAll("button:not([hidden])").length < 2;
+      };
+      img.onerror = ()=>{
+        if (button.parentNode !== gallery) return;
+        button.remove();
+        if (details.dataset.pid===String(p.id) && !gallery.querySelector('[aria-pressed=true]')) photo.hidden = true;
+      };
+      button.onclick = ()=>select(button);
+      button.append(img);
+      gallery.append(button);
+      img.src = src;
+    });
+  }
   function inspectProduct(p){
+    if (!byId("orderHistory").open) {
+      recent = [p.id,...recent.filter(id=>id!==p.id)].slice(0,8);
+      recentTab.hidden = false;
+    }
     details.dataset.pid = p.id;
     const photo = byId("detailPhoto");
     photo.innerHTML = picture(p);
     photo.hidden = !photo.firstChild;
+    populateGallery(p,photo);
     photo.setAttribute("aria-pressed","false");
     byId("detailName").textContent = p.name;
     byId("detailUnit").textContent = p.unit;
@@ -574,6 +628,9 @@
     if (q) {
       title = "Search results";
       items = items.filter(p=>p.name.toLowerCase().includes(q));
+    } else if (activeCat==="recent") {
+      title = "Recently viewed";
+      items = recent.map(productById).filter(Boolean);
     } else if (activeCat==="saved") {
       title = "Wishlist · This browser";
       items = items.filter(p=>saved.has(p.id));
@@ -591,6 +648,18 @@
     const section = document.createElement("section");
     section.className = "section";
     section.innerHTML = `<div class="section-head"><h2>${title}</h2><span class="tag">${items.length} items</span></div>`;
+    if (activeCat==="recent" && !q) {
+      const info = appendText(section,"div","");
+      info.className = "recentInfo";
+      appendText(info,"span","Last 8 products · Clears on reload");
+      appendText(info,"button","Clear history").onclick = ()=>{
+        recent = [];
+        recentTab.hidden = true;
+        choose("all",false);
+        byId("collections").querySelector("button").focus();
+        toast("Recently viewed cleared");
+      };
+    }
     if (!items.length) {
       const empty = document.createElement("p");
       empty.textContent = q ? "No matches. Try a different product." : activeCat==="saved" ? "Tap a heart to save groceries on this browser." : "No products available here.";
