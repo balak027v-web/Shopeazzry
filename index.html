@@ -6,9 +6,8 @@
 <meta name="application-name" content="ShopEazzy">
 <meta property="og:site_name" content="ShopEazzy">
 <title>ShopEazzy — groceries for your home</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="images/market.webp" as="image">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -17,46 +16,49 @@
   <div class="wrap">
     <div class="top-row">
       <div class="brand" role="img" aria-label="ShopEazzy">
-        <div class="mark" aria-hidden="true">🥬</div>
+        <div class="mark" aria-hidden="true"><svg width="37" height="40" viewBox="0 0 40 42" fill="none"><path d="M5 13H35L38 34Q38 40 31 40H9Q2 40 2 34Z" fill="#168452"/><path d="M13 21C13 31 27 31 27 21" stroke="white" stroke-width="3" stroke-linecap="round"/><path d="M20 12Q20 0 34 1Q32 12 20 12" fill="#159159"/><path d="M18 12Q17 2 6 4Q8 13 18 12" fill="#ffb422"/></svg></div>
         <div class="word" aria-hidden="true">Shop<span>Eazzy</span></div>
       </div>
       <button class="locrow address-trigger" aria-haspopup="dialog">
-        <span class="lbl">Delivery address</span>
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg><span class="lbl">Deliver to</span>
         <span class="addr" data-location>Check your PIN code</span>
       </button>
       <div class="searchbar">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-        <input id="searchInput" type="text" placeholder="Search for atta, milk, chips…" aria-label="Search products">
+        <input id="searchInput" type="search" placeholder="Search for groceries…" aria-label="Search products">
       </div>
+<button class="btn btn-ghost" id="openLogin" aria-haspopup="dialog"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg><span id="accountLabel">Sign in</span></button>
+      <button class="savedBtn" aria-label="Wishlist" aria-pressed="false"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 6c5-6 14-1 9 6Z"/></svg><span id="savedCount" hidden></span></button>
       <button class="cart-pill" id="openCartBtn">
-        <span aria-hidden="true">🛒</span>
-        <span class="txt">Cart</span>
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h3l3 13h11l3-10H6M10 20a1 1 0 1 0-2 0 1 1 0 0 0 2 0M20 20a1 1 0 1 0-2 0 1 1 0 0 0 2 0"/></svg>
+        <span class="txt">My cart</span>
         <span class="n" id="cartCount">0</span>
       </button>
     </div>
-    <button class="mob-loc address-trigger" aria-haspopup="dialog">Delivery address · <strong data-location>Check your PIN code</strong></button>
+    <button class="mob-loc address-trigger" aria-haspopup="dialog"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg><strong data-location>Check your PIN code</strong></button>
   </div>
 </header>
 
-<section class="hero">
-  <div class="wrap hero-inner">
-    <div class="hero-copy">
-      <span class="hero-eyebrow">🌿 Farm-fresh, first thing</span>
-      <h1>Fresh groceries for your home</h1>
-      <p>Check your PIN code to see whether we cover your area.</p>
+<section class="hero wrap" aria-label="Featured collections" aria-roledescription="carousel">
+  <div class="market" data-slide="0">
+    <div class="hero-copy" aria-live="polite">
+      <span class="hero-eyebrow"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20Q6 10 16 8M6 15C4 3 15 6 21 2Q23 21 6 17"/></svg><span id="kicker">Fresh picks</span></span>
+      <h1 id="headline"></h1>
       <div class="hero-actions">
-        <button class="btn btn-primary" onclick="document.getElementById('cat-fruits').scrollIntoView({behavior:'smooth',block:'start'})">Start shopping</button>
-        <button class="btn btn-ghost" id="openLogin" aria-haspopup="dialog"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg><span id="accountLabel">Sign in</span></button>
-        <button class="btn btn-ghost" data-orders aria-haspopup="dialog">My orders</button>
-        <button class="btn btn-ghost" onclick="document.getElementById('cat-snacks').scrollIntoView({behavior:'smooth',block:'start'})">Today's deals</button>
+        <button id="shopNow"><span></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12H20M13 5l7 7-7 7"/></svg></button>
+        <button data-orders aria-haspopup="dialog">My orders</button>
       </div>
     </div>
-    <div class="hero-clock" aria-hidden="true">
-      <div class="lbl">Free delivery from</div>
-      <div class="num">₹199</div>
-    </div>
+    <div class="slide-controls"><button id="previous" aria-label="Previous collection"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button id="next" aria-label="Next collection"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    <div id="dots"></div>
   </div>
 </section>
+<nav class="mobileNav" aria-label="Shopping">
+  <button id="homeNav"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg>Home</button><button id="catsNav"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Categories</button>
+  <button class="savedBtn" aria-pressed="false"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 6c5-6 14-1 9 6Z"/></svg>Wishlist</button>
+  <button id="accountNav"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0"/></svg>Account</button>
+</nav>
 
 <main class="wrap">
   <div class="cats" id="catNav">
@@ -64,13 +66,16 @@
     <div class="cat-rail" id="catRail"></div>
   </div>
 
+  <div id="collections" aria-label="Product collections">
+    <button data-filter="all">Top picks</button><button data-filter="deals">Deals</button><button data-filter="fresh">Fresh produce</button>
+  </div>
   <div id="productSections"></div>
 </main>
 
 <footer>
   <div class="wrap fgrid">
     <div>
-      <div class="fbrand" role="img" aria-label="ShopEazzy"><div class="mark" aria-hidden="true">🥬</div><div class="word" aria-hidden="true">ShopEazzy</div></div>
+      <div class="fbrand" role="img" aria-label="ShopEazzy"><div class="mark" aria-hidden="true"><svg width="37" height="40" viewBox="0 0 40 42" fill="none"><path d="M5 13H35L38 34Q38 40 31 40H9Q2 40 2 34Z" fill="#168452"/><path d="M13 21C13 31 27 31 27 21" stroke="white" stroke-width="3" stroke-linecap="round"/><path d="M20 12Q20 0 34 1Q32 12 20 12" fill="#159159"/><path d="M18 12Q17 2 6 4Q8 13 18 12" fill="#ffb422"/></svg></div><div class="word" aria-hidden="true">ShopEazzy</div></div>
       <p>Everyday essentials, from fruit to fabric softener.</p>
     </div>
     <div>
@@ -360,12 +365,12 @@
   let activeCat = "all";
   function renderCats(){
     catRail.innerHTML = "";
-    CATEGORIES.forEach(c => {
+    CATEGORIES.forEach((c,i) => {
       const btn = document.createElement("button");
       btn.className = "cat-chip" + (activeCat === c.id ? " active" : "");
-      btn.innerHTML = `<span class="ic" aria-hidden="true">${c.icon}</span><span class="cn">${c.name}</span>`;
+      btn.innerHTML = `<span class="ic" aria-hidden="true"><img src="images/item-${i}.webp" alt=""></span><span class="cn">${c.name}</span>`;
       btn.addEventListener("click", () => {
-        document.getElementById("cat-" + c.id).scrollIntoView({behavior:"smooth", block:"start"});
+        choose(c.id);
       });
       catRail.appendChild(btn);
     });
@@ -374,13 +379,61 @@
   // ---------- RENDER: PRODUCT SECTIONS ----------
   const sectionsRoot = document.getElementById("productSections");
 
+  const byId = id => document.getElementById(id);
+  const search = byId("searchInput");
+  const saved = new Set();
+  try {
+    const ids = JSON.parse(localStorage.getItem("shopSaved") || "[]");
+    for (const id of ids) if (Number.isInteger(id)) saved.add(id);
+  } catch {}
+  const slides = [
+    ["Fresh picks","Fresh groceries,","made easy.","Shop produce","fruits"],
+    ["Everyday staples","Breakfast,","sorted.","Shop dairy & bakery","dairy"],
+    ["Snack break","Something","to crunch.","Shop snacks","snacks"]
+  ];
+  let slide = 0;
+  function showSlide(i) {
+    slide = (i+slides.length)%slides.length;
+    const [tag,first,second,cta,category] = slides[slide];
+    document.querySelector(".market").dataset.slide = slide;
+    byId("kicker").textContent = tag;
+    byId("headline").innerHTML = first+"<br><em>"+second+"</em>";
+    byId("shopNow").querySelector("span").textContent = cta;
+    byId("shopNow").onclick = () => choose(category);
+    Array.from(byId("dots").children).forEach((b,j)=>b.setAttribute("aria-pressed",j===slide));
+  }
+  slides.forEach(([name],i)=>{
+    const dot = document.createElement("button");
+    dot.setAttribute("aria-label",name);
+    dot.onclick = () => showSlide(i);
+    byId("dots").append(dot);
+  });
+  byId("next").onclick = ()=>showSlide(slide+1);
+  byId("previous").onclick = ()=>showSlide(slide-1);
+  showSlide(0);
+  function choose(id,scroll=true) {
+    activeCat = id;
+    search.value = "";
+    renderSections();
+    if (scroll) byId("collections").scrollIntoView({block:"start"});
+  }
+  document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>choose(b.dataset.filter));
+  document.querySelectorAll(".savedBtn").forEach(b=>b.onclick=()=>choose(activeCat==="saved"?"all":"saved"));
+  byId("homeNav").onclick=()=>{choose("all",false);window.scrollTo(0,0)};
+  byId("catsNav").onclick=()=>{choose("all",false);byId("catNav").scrollIntoView()};
+  byId("accountNav").onclick=()=>byId("openLogin").click();
+  function picture(p) {
+    return Number.isInteger(p.id) && p.id>=1 && p.id<=30 ?
+      `<img src="images/item-${p.id+5}.webp" alt="" loading="lazy">` : "";
+  }
   function productCard(p){
     const qty = cart[p.id] || 0;
     const card = document.createElement("div");
     card.className = "card";
     card.innerHTML = `
-      ${p.badge ? `<span class="badge">${p.badge}</span>` : ""}
-      <div class="picture" aria-hidden="true">${p.emoji}</div>
+      ${p.mrp>p.price ? `<span class="badge">${Math.floor((p.mrp-p.price)*100/p.mrp)}% off</span>` : ""}
+      <button class="heart" aria-pressed="${saved.has(p.id)}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 6c5-6 14-1 9 6Z"/></svg></button>
+      <div class="picture" aria-hidden="true">${picture(p)}</div>
       <div class="pname">${p.name}</div>
       <div class="punit">${p.unit}</div>
       <div class="prow">
@@ -391,6 +444,16 @@
         <div class="qty-slot"></div>
       </div>
     `;
+    const heart = card.querySelector(".heart");
+    heart.setAttribute("aria-label","Save "+p.name+" to wishlist");
+    heart.onclick = () => {
+      if (saved.has(p.id)) saved.delete(p.id); else saved.add(p.id);
+      try {localStorage.setItem("shopSaved",JSON.stringify([...saved]));}
+      catch {toast("Wishlist available in this tab only");}
+      heart.setAttribute("aria-pressed",saved.has(p.id));
+      updateSaved();
+      if (activeCat==="saved") renderSections();
+    };
     const slot = card.querySelector(".qty-slot");
     renderQtyControl(slot, p);
     return card;
@@ -434,23 +497,46 @@
     });
   }
 
+  function updateSaved() {
+    byId("savedCount").textContent = saved.size;
+    byId("savedCount").hidden = !saved.size;
+    document.querySelectorAll(".savedBtn").forEach(b=>b.setAttribute("aria-pressed",activeCat==="saved"));
+  }
   function renderSections(){
-    sectionsRoot.innerHTML = "";
-    const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-
-    CATEGORIES.forEach((c, idx) => {
-      const items = PRODUCTS.filter(p => p.cat === c.id && (!q || p.name.toLowerCase().includes(q)));
-      if (q && items.length === 0) return;
-
-      const section = document.createElement("section");
-      section.className = "section";
-      section.id = "cat-" + c.id;
-      section.innerHTML = `
-        <div class="section-head">
-          <h2>${c.icon} ${c.name}</h2>
-          <span class="tag">${items.length} item${items.length===1?"":"s"}</span>
-        </div>
-      `;
+    sectionsRoot.replaceChildren();
+    const q = search.value.trim().toLowerCase();
+    const category = CATEGORIES.find(c=>c.id===activeCat);
+    updateSaved();
+    document.querySelector(".hero").hidden = byId("catNav").hidden = !!q;
+    document.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",!q && activeCat===b.dataset.filter));
+    Array.from(catRail.children).forEach((b,i)=>b.setAttribute("aria-pressed",CATEGORIES[i].id===activeCat));
+    let items = PRODUCTS.slice();
+    let title = "ShopEazzy picks";
+    if (q) {
+      title = "Search results";
+      items = items.filter(p=>p.name.toLowerCase().includes(q));
+    } else if (activeCat==="saved") {
+      title = "Wishlist · This browser";
+      items = items.filter(p=>saved.has(p.id));
+    } else if (activeCat==="deals") {
+      title = "Deals";
+      items = items.filter(p=>p.price<p.mrp).sort((a,b)=>a.price/a.mrp-b.price/b.mrp);
+    } else if (category || activeCat==="fresh") {
+      title = category?.name || "Fresh produce";
+      items = items.filter(p=>p.cat===(category?.id||"fruits"));
+    } else {
+      const picks = [1,4,9,5,10,11,8,16,20,13];
+      const rank = p=>picks.includes(p.id)?picks.indexOf(p.id):99;
+      items.sort((a,b)=>rank(a)-rank(b));
+    }
+    const section = document.createElement("section");
+    section.className = "section";
+    section.innerHTML = `<div class="section-head"><h2>${title}</h2><span class="tag">${items.length} items</span></div>`;
+    if (!items.length) {
+      const empty = document.createElement("p");
+      empty.textContent = q ? "No matches. Try a different product." : activeCat==="saved" ? "Tap a heart to save groceries on this browser." : "No products available here.";
+      section.append(empty);
+    }
       const grid = document.createElement("div");
       grid.className = "grid";
       items.forEach(p => {
@@ -460,7 +546,6 @@
       });
       section.appendChild(grid);
       sectionsRoot.appendChild(section);
-    });
   }
 
 
@@ -496,7 +581,7 @@
         const row = document.createElement("div");
         row.className = "cart-row";
         row.innerHTML = `
-          <div class="picture" aria-hidden="true">${p.emoji}</div>
+          <div class="picture" aria-hidden="true">${picture(p)}</div>
           <div class="meta">
             <div class="nm">${p.name}</div>
             <div class="un">${p.unit}</div>
@@ -687,7 +772,8 @@
   let searchDebounce;
   document.getElementById("searchInput").addEventListener("input", () => {
     clearTimeout(searchDebounce);
-    searchDebounce = setTimeout(renderSections, 120);
+    activeCat = "all";
+    searchDebounce = setTimeout(()=>{renderSections();window.scrollTo(0,0)}, 120);
   });
 
   // ---------- TOAST ----------
@@ -1155,7 +1241,7 @@
       checkoutReady = true;
       refreshAddress();
     } catch {
-      toast("Checkout unavailable. Cart saved.");
+      notice.textContent = "Checkout unavailable. You can still browse and edit your cart.";
     }
   }
 
@@ -1165,7 +1251,8 @@
   const emptyOrders = document.getElementById("emptyOrders");
   document.getElementById("browseOrders").onclick = () => {
     ordersDialog.close();
-    const target = document.getElementById("cat-fruits") || document.querySelector(".searchbar input");
+    choose("all",false);
+    const target = byId("collections");
     if (target) { target.tabIndex = -1; target.focus(); target.scrollIntoView({block:"center"}); }
   };
   const historyContent = document.getElementById("historyContent");
