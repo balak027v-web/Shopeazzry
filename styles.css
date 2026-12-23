@@ -539,3 +539,4 @@ button:disabled{opacity:.6;cursor:not-allowed}
 #gallery button{background:white;padding:2px;border:2px solid transparent;border-radius:12px}
 #gallery button[aria-pressed=true]{border-color:#168553}
 #gallery img{display:block;width:42px;height:42px;object-fit:contain;border-radius:8px}
+.picture .pack{display:grid;place-items:center;height:100%;font-size:2rem}

@@ -296,7 +296,7 @@
   const HOSTED_API_ORIGIN = "https://shopeazzry-api.onrender.com";
   function apiOrigin() {
     if (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) {
-      return "http://localhost:4000";
+      return location.port==="4000" ? location.origin : "http://localhost:4000";
     }
     if (!HOSTED_API_ORIGIN) return null;
     try {
@@ -442,7 +442,7 @@
   byId("accountNav").onclick=()=>byId("openLogin").click();
   function picture(p) {
     return Number.isInteger(p.id) && p.id>=1 && p.id<=30 ?
-      `<img src="images/item-${p.id+5}.webp" alt="" loading="lazy">` : "";
+      `<img src="images/item-${p.id+5}.webp" alt="" loading="lazy">` : '<span class="pack" aria-hidden="true">📦</span>';
   }
   let catalogueLoaded = false;
   const details = byId("details");
@@ -505,7 +505,7 @@
     details.dataset.pid = p.id;
     const photo = byId("detailPhoto");
     photo.innerHTML = picture(p);
-    photo.hidden = !photo.firstChild;
+    photo.hidden = !photo.querySelector("img");
     populateGallery(p,photo);
     photo.setAttribute("aria-pressed","false");
     byId("detailName").textContent = p.name;
