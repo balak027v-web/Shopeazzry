@@ -16,15 +16,32 @@ window.setupLogin = function(api) {
   const enabled = api && firebaseWebConfig?.projectId && firebaseWebConfig.apiKey &&
     firebaseWebConfig.authDomain && firebaseWebConfig.appId;
 
+  function portrait(user, name) {
+    const label = name || user?.email?.split("@")[0] || "Customer";
+    el("customerName").textContent = label;
+    const avatar = el("avatar");
+    avatar.textContent = label.trim().split(/\s+/).slice(0,2).map(part=>Array.from(part)[0]).join("").toUpperCase();
+    if (!user?.photoURL) return;
+    try {
+      const url = new URL(user.photoURL);
+      if (url.protocol !== "https:" || !/^lh[0-9]+\.googleusercontent\.com$/.test(url.hostname)) return;
+      const image = new Image();
+      image.alt = "";
+      image.referrerPolicy = "no-referrer";
+      image.onload = () => avatar.replaceChildren(image);
+      image.src = url.href;
+    } catch { /* Keep the initials. */ }
+  }
   function render() {
     const user = auth?.currentUser;
-    el("openLogin").textContent = user ? "My account" : "Sign in";
+    el("accountLabel").textContent = user ? "My account" : "Sign in";
     el("loginTitle").textContent = user ? "My account" : "Welcome";
     el("providers").hidden = !!user || !auth;
     el("profilePanel").hidden = !user;
     el("guestBrowse").hidden = !!user;
     el("profileIdentity").textContent = user?.email || user?.phoneNumber || "";
     el("profileName").value = user?.displayName || "";
+    if (user) portrait(user,user.displayName);
   }
 
   async function init() {
@@ -69,7 +86,15 @@ window.setupLogin = function(api) {
     el("otpCode").required = false;
     el("sendCode").textContent = "Send OTP";
   }
+  function reveal(show) {
+    el("loginPassword").type = show ? "text" : "password";
+    el("showPass").textContent = show ? "Hide password" : "Show password";
+  }
+  el("showPass").onclick = () => reveal(el("loginPassword").type==="password");
   box.onclose = () => {
+    reveal(false);
+    if (registering) setRegistration(false);
+    if (auth?.currentUser) el("profileName").value = auth.currentUser.displayName || "";
     el("emailForm").reset();
     clearPhone();
     if (auth) message("");
@@ -100,8 +125,12 @@ window.setupLogin = function(api) {
   el("googleLogin").onclick = () => run(async () => {
     await sdk.signInWithPopup(auth,new sdk.GoogleAuthProvider());
   });
-  el("register").onclick = () => {
-    registering = !registering;
+  el("register").onclick = () => setRegistration(!registering);
+  function setRegistration(value) {
+    registering = value;
+    reveal(false);
+    el("loginTitle").textContent = registering ? "Create account" : "Welcome";
+    el("resetPassword").hidden = registering;
     el("loginPassword").value = "";
     el("loginPassword").autocomplete = registering ? "new-password" : "current-password";
     el("emailForm").querySelector(".primary").textContent = registering ? "Create account" : "Sign in with email";
@@ -154,6 +183,7 @@ window.setupLogin = function(api) {
       const displayName = el("profileName").value.trim();
       if (!displayName) return "Enter a name.";
       await sdk.updateProfile(auth.currentUser,{displayName});
+      portrait(auth.currentUser,displayName);
       return "Name saved.";
     });
   };

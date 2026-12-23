@@ -440,17 +440,54 @@ button:disabled{opacity:.6;cursor:not-allowed}
 #slotOptions label:focus-within{outline:2px solid currentColor;outline-offset:2px}
 #reloadSlots{background:var(--cream-dim);color:var(--ink);padding:10px}
 
-#loginBox{margin:auto;width:min(410px,94vw);max-height:90dvh;padding:24px;border:0;border-radius:22px;color:#163b30;overflow:auto}
-#loginBox::backdrop{background:#0a3025a8}
-#loginBox small{color:#14724b;font-size:16px;font-weight:800}
-#loginBox h2{margin:12px 0;font-size:28px}
-#loginBox p{line-height:1.5;margin:10px 0;overflow-wrap:anywhere}
-#loginBox button,#loginBox input{font:inherit;border:1px solid #c7dacf;border-radius:12px;background:white;color:inherit;width:100%;padding:11px;margin:5px 0}
-#loginBox button{font-weight:650;cursor:pointer}
-#loginBox button:hover{background:#eff8ed}
-#loginBox button.primary{background:#12563f;color:white}
+/* Account dialogs share the storefront theme, including system dark mode. */
+#openLogin{display:inline-flex;align-items:center;gap:8px}
+#loginBox,#orderHistory,#addressDialog{
+  --action:#155c40;--action-text:#fff;
+  color:var(--ink);background:var(--card);box-shadow:0 22px 70px #051a1266;
+  border:1px solid var(--line);border-radius:24px;padding:clamp(18px,5vw,28px);
+  overflow-wrap:anywhere;overscroll-behavior:contain}
+#loginBox{margin:auto;width:min(430px,94vw);max-height:92dvh;overflow:auto}
+#loginBox::backdrop,#orderHistory::backdrop,#addressDialog::backdrop{background:#062619ad;backdrop-filter:blur(4px)}
+#loginBox small{display:inline-block;font-size:16px;font-weight:850;margin-top:6px;color:var(--ink-soft)}
+#loginBox small::before{content:"";display:inline-block;width:14px;height:14px;background:var(--mango);border-radius:12px 2px;margin-right:7px}
+#loginBox h2,#historyTitle,#addressTitle{margin:8px 0 18px;font-size:clamp(24px,5vw,30px);color:var(--ink);line-height:1.15}
+#loginBox p,#historyHint,#historyStatus,#emptyOrders p{line-height:1.5;margin:10px 0;color:var(--ink-soft);font-size:.94rem}
+#loginMessage:empty{display:none}
+#loginBox button,#loginBox input{font:inherit;border:1px solid var(--line);border-radius:12px;background:var(--card);color:inherit;width:100%;padding:11px;margin:5px 0;min-height:44px}
+#loginBox input{background:var(--cream);border-color:var(--ink-soft);font-weight:500}
+#loginBox button{font-weight:700;cursor:pointer}
+#loginBox button:hover,#bookRows .btn:hover{background:var(--forest-tint)}
+#loginBox button.primary,#orderHistory #browseOrders{background:var(--action);color:var(--action-text);border-color:transparent}
+#loginBox button.primary:hover,#orderHistory #browseOrders:hover{filter:brightness(1.12)}
 #loginBox button:disabled{opacity:.6;cursor:wait}
-#loginBox #dismissLogin{width:40px;float:right;margin:0;padding:4px;font-size:24px}
+#loginBox #dismissLogin{width:44px;float:right;margin:0;padding:4px;font-size:24px;border-radius:50%}
 #loginBox label{display:block;margin-top:8px;font-weight:600}
 #loginBox [hidden]{display:none}
-#loginBox #guestBrowse,#loginBox #resetPassword{border:none;color:#26684b}
+#loginBox #guestBrowse,#loginBox #resetPassword,#loginBox #logout,#loginBox #showPass{
+  border:none;background:transparent;color:var(--ink-soft);font-size:.92rem;margin:0}
+#loginBox #showPass{display:block;width:auto;margin-left:auto;padding:4px}
+#loginBox #guestBrowse,#loginBox #logout{border-top:1px solid var(--line);border-radius:0;margin-top:8px;padding-bottom:2px}
+#loginBox button:hover{text-decoration:underline;text-underline-offset:3px}
+#loginBox :focus-visible{outline:3px solid var(--mango);outline-offset:2px}
+#loginBox .account-link{display:flex;gap:12px;align-items:center;padding:14px}
+.account-link::after{content:"›";font-size:20px;margin-left:auto}
+.identity-card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:16px;background:var(--forest-tint);border-radius:16px}
+#avatar,#emptyOrders span{display:grid;place-items:center;background:#ffca63;color:#163b30;font-size:20px;font-weight:800;border-radius:50%;width:54px;height:54px;overflow:hidden}
+#avatar img{width:100%;height:100%;object-fit:cover}
+#profileIdentity{color:var(--ink-soft);font-size:.9rem;margin-top:3px}
+#profileForm{margin:18px 0}
+.or-email{display:flex;align-items:center;gap:12px;color:var(--ink-soft);font-size:.88rem;margin:12px 0}
+.or-email::before,.or-email::after{content:"";flex:1;height:1px;background:var(--line)}
+#emptyOrders{background:var(--cream);text-align:center;padding:24px 14px;border-radius:18px}
+#emptyOrders span{margin:0 auto 14px}
+#emptyOrders svg{width:28px;height:28px}
+#emptyOrders h3{color:var(--ink);font-size:1.2rem}
+#bookRows>div{margin:10px 0;padding:12px;background:var(--cream);border:1px solid var(--line);border-radius:14px}
+#bookRows .btn{min-height:44px}
+#bookRows strong{font-size:.85rem;color:var(--ink-soft)}
+#bookRows .preference{text-decoration:underline;text-underline-offset:3px}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) :is(#loginBox,#orderHistory){--action:#a1e9bf;--action-text:#0b3022}
+}
+:root[data-theme="dark"] :is(#loginBox,#orderHistory){--action:#a1e9bf;--action-text:#0b3022}

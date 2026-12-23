@@ -46,7 +46,7 @@
       <p>Check your PIN code to see whether we cover your area.</p>
       <div class="hero-actions">
         <button class="btn btn-primary" onclick="document.getElementById('cat-fruits').scrollIntoView({behavior:'smooth',block:'start'})">Start shopping</button>
-        <button class="btn btn-ghost" id="openLogin" aria-haspopup="dialog">Sign in</button>
+        <button class="btn btn-ghost" id="openLogin" aria-haspopup="dialog"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg><span id="accountLabel">Sign in</span></button>
         <button class="btn btn-ghost" data-orders aria-haspopup="dialog">My orders</button>
         <button class="btn btn-ghost" onclick="document.getElementById('cat-snacks').scrollIntoView({behavior:'smooth',block:'start'})">Today's deals</button>
       </div>
@@ -160,6 +160,12 @@
     <button class="btn" id="reloadHistory">Refresh</button>
   </div>
   <p id="historyStatus" role="status" aria-live="polite"></p>
+  <div id="emptyOrders" hidden>
+    <span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l2 13H3L5 8ZM8 10V6a4 4 0 0 1 8 0v4"/></svg></span>
+    <h3>Your first order will appear here</h3>
+    <p>Explore the catalogue while checkout is disabled.</p>
+    <button class="btn" id="browseOrders">Browse groceries</button>
+  </div>
   <div id="historyContent"></div>
 </dialog>
 
@@ -217,8 +223,10 @@
     <button id="googleLogin">Continue with Google</button>
     <button id="phoneLogin">Use mobile OTP</button>
     <form id="emailForm">
+      <div class="or-email">or use email</div>
       <label>Email<input id="loginEmail" type="email" autocomplete="email" required></label>
       <label>Password<input id="loginPassword" type="password" autocomplete="current-password" required></label>
+      <button type="button" id="showPass" aria-controls="loginPassword">Show password</button>
       <button class="primary">Sign in with email</button>
       <button id="register" type="button">Create account</button>
       <button id="resetPassword" type="button">Forgot password?</button>
@@ -232,13 +240,16 @@
     </form>
   </div>
   <div id="profilePanel" hidden>
-    <p id="profileIdentity"></p>
+    <div class="identity-card">
+      <span id="avatar" aria-hidden="true"></span>
+      <div><strong id="customerName"></strong><div id="profileIdentity"></div></div>
+    </div>
     <form id="profileForm">
       <label>Display name<input id="profileName" maxlength="60" autocomplete="name" required></label>
       <button class="primary">Save name</button>
     </form>
-    <button id="profileAddresses">Delivery addresses</button>
-    <button id="profileOrders">My orders</button>
+    <button class="account-link" id="profileAddresses"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Delivery addresses</button>
+    <button class="account-link" id="profileOrders"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l2 13H3L5 8ZM8 10V6a4 4 0 0 1 8 0v4"/></svg>My orders</button>
     <button id="logout">Sign out</button>
   </div>
   <button id="guestBrowse">Continue as guest</button>
@@ -916,6 +927,31 @@
   }
   newAddress.onclick = () => editDraft(null);
 
+  // Keep only opaque row references here. The authenticated API supplies the address.
+  const defaultKey = "shopeazzy.default.";
+  async function preferenceKey() {
+    const {id} = await request("/account");
+    if (typeof id !== "string" || !id) throw Error();
+    return defaultKey + id;
+  }
+  async function restoreDefault() {
+    if (!API_BASE) return;
+    try {
+      if (!Object.keys(localStorage).some(k=>k.startsWith(defaultKey))) return;
+      const key = await preferenceKey();
+      const id = localStorage.getItem(key);
+      if (!id || !/^[a-f0-9-]{36}$/i.test(id)) return;
+      const row = await request(bookPath + "/" + encodeURIComponent(id));
+      if (row.id !== id) return;
+      const area = await request("/serviceability",{pincode:row.pincode});
+      if (area.serviceable === true && area.pincode === row.pincode &&
+          !bookVersion && !selectedAddress && !dialog.open && localStorage.getItem(key) === id) {
+        selectedAddress = row;
+        refreshAddress();
+      }
+    } catch { /* Guest, expired session or unavailable coverage: leave selection empty. */ }
+  }
+
   async function loadBook(message) {
     clearBook();
     const version = bookVersion;
@@ -923,6 +959,12 @@
     if (!API_BASE) return;
     try {
       const {addresses} = await request(bookPath);
+      let key, preferred;
+      try {
+        key = await preferenceKey();
+        preferred = localStorage.getItem(key);
+        if (preferred && !addresses.some(a=>a.id===preferred)) localStorage.removeItem(key);
+      } catch { key = null; }
       if (version !== bookVersion || !dialog.open) return;
       if (selectedAddress?.id) {
         selectedAddress = addresses.find(row => row.id === selectedAddress.id) || null;
@@ -930,6 +972,7 @@
       }
       bookStatus.textContent = message || (addresses.length ? "Your address book" : "No saved addresses yet.");
       storeAddress.hidden = newAddress.hidden = false;
+      const preferences = [];
       for (const row of addresses) {
         const item = document.createElement("div");
         const label = document.createElement("p");
@@ -943,6 +986,33 @@
           button.setAttribute("aria-label",action + " address " + (bookRows.childElementCount + 1));
           button.onclick = () => bookAction(action,row.id);
           item.append(button);
+        }
+        if (key) {
+          const number = bookRows.childElementCount+1;
+          const badge = document.createElement("strong");
+          badge.textContent = "Default on this browser";
+          item.prepend(badge);
+          const toggle = document.createElement("button");
+          toggle.type = "button";
+          toggle.className = "btn preference";
+          const update = () => {
+            badge.hidden = row.id !== preferred;
+            toggle.textContent = badge.hidden ? "Make default" : "Remove default";
+            toggle.setAttribute("aria-label",toggle.textContent+" for address "+number);
+          };
+          preferences.push(update);
+          update();
+          toggle.onclick = () => {
+            const active = preferred === row.id;
+            try {
+              if (active) localStorage.removeItem(key);
+              else localStorage.setItem(key,row.id);
+            } catch { bookStatus.textContent = "Could not save this browser preference."; return; }
+            preferred = active ? null : row.id;
+            preferences.forEach(refresh=>refresh());
+            bookStatus.textContent = active ? "Default removed." : "Default saved for your next visit on this browser.";
+          };
+          item.append(toggle);
         }
         bookRows.append(item);
       }
@@ -1092,6 +1162,12 @@
   const ordersDialog = document.getElementById("orderHistory");
   const historyTitle = document.getElementById("historyTitle");
   const historyStatus = document.getElementById("historyStatus");
+  const emptyOrders = document.getElementById("emptyOrders");
+  document.getElementById("browseOrders").onclick = () => {
+    ordersDialog.close();
+    const target = document.getElementById("cat-fruits") || document.querySelector(".searchbar input");
+    if (target) { target.tabIndex = -1; target.focus(); target.scrollIntoView({block:"center"}); }
+  };
   const historyContent = document.getElementById("historyContent");
   const backHistory = document.getElementById("backHistory");
   let historyRevision = 0, detailId = null;
@@ -1162,6 +1238,7 @@
     const version = ++historyRevision;
     detailId = id;
     historyContent.replaceChildren();
+    emptyOrders.hidden = true;
     historyTitle.textContent = id ? "Order details" : "My orders";
     backHistory.hidden = !id;
     ordersDialog.scrollTop = 0;
@@ -1181,6 +1258,7 @@
       } else {
         if (!Array.isArray(result.orders)) throw new Error();
         for (const row of result.orders) renderOrder(row,false);
+        emptyOrders.hidden = result.orders.length !== 0;
         historyStatus.textContent = result.orders.length ? "Newest first" : "No orders saved to this account.";
       }
     } catch (error) {
@@ -1230,6 +1308,7 @@
   refreshCartUI();
   loadProductsFromAPI();
   setupCheckout();
+  restoreDefault();
 
 })();
 </script>
