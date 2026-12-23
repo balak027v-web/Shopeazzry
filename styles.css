@@ -492,3 +492,27 @@ button:disabled{opacity:.6;cursor:not-allowed}
   .heart{top:5px;right:4px}
   .stepper button{width:27px;height:38px}
 }
+
+.inspect,.inspect span{display:block;width:100%;text-align:left}
+.inspect{font:inherit;color:inherit}
+#details{width:min(440px,94vw);max-height:90dvh;background:var(--card);color:var(--ink);border:0;border-radius:24px;padding:22px;margin:auto;overscroll-behavior:contain}
+#details::backdrop{background:#062419ad}
+#detailClose{position:absolute;right:14px;top:14px;background:#eff7ed;color:#134330;z-index:1}
+#detailPhoto{width:100%;height:clamp(135px,26vh,225px);overflow:hidden;background:white;border-radius:18px;cursor:zoom-in}
+#detailPhoto img{height:100%;width:100%;object-fit:contain}
+#detailPhoto[aria-pressed=true]{cursor:zoom-out}
+#detailPhoto[aria-pressed=true] img{transform:scale(1.7)}
+#details small,#availability,#detailUnit{font-size:13px;color:var(--ink-soft)}
+#details h2{margin:14px 0 2px}
+.detailBuy,#related button{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}
+#detailPrice{font-size:24px}
+#detailPrice del{font-size:15px;color:var(--ink-soft);margin-left:10px;font-weight:400}
+#related h3{font-size:16px;margin:18px 0 6px}
+#related button{width:100%;text-align:left;font-size:14px;color:inherit}
+#related span{flex:1}
+#related img{width:48px;height:48px;object-fit:contain;background:white;border-radius:12px}
+#cartSummary,.again{display:block;background:#e5f5e7;color:#105535;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700;margin:6px 0}
+.inspect,#detailPhoto,.again,#related button{border:0}
+.inspect{background:none;padding:0}
+#related button{border-radius:14px;background:var(--cream);padding:5px 12px 5px 5px}
+#related button:hover,.again:hover{box-shadow:inset 0 0 0 2px #459769}

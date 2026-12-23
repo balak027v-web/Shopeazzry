@@ -115,6 +115,7 @@
     </div>
     <div class="panel-body" id="cartBody"></div>
     <div class="panel-foot" id="cartFoot" style="display:none;">
+      <div id="cartSummary" role="status"></div>
       <div class="bill-row"><span>Item total</span><span id="sumItems">₹0</span></div>
       <div class="bill-row"><span>Delivery fee</span><span id="sumDelivery">₹0</span></div>
       <div class="bill-row total"><span>To pay</span><span id="sumTotal">₹0</span></div>
@@ -123,6 +124,16 @@
   </div>
 </div>
 
+<dialog id="details" aria-labelledby="detailName">
+  <button id="detailClose" class="icon-btn" aria-label="Close product details" autofocus>✕</button>
+  <button id="detailPhoto" aria-label="Zoom product image" aria-pressed="false"></button>
+  <small>Illustrative image</small>
+  <h2 id="detailName"></h2>
+  <p id="detailUnit"></p>
+  <div class="detailBuy"><strong id="detailPrice"></strong><div class="qty-slot"></div></div>
+  <p id="availability" role="status"></p>
+  <div id="related"></div>
+</dialog>
 <dialog id="addressDialog" aria-labelledby="addressTitle" aria-describedby="addressHelp">
   <form id="addressForm" novalidate>
     <h2 id="addressTitle">Delivery address</h2>
@@ -426,6 +437,41 @@
     return Number.isInteger(p.id) && p.id>=1 && p.id<=30 ?
       `<img src="images/item-${p.id+5}.webp" alt="" loading="lazy">` : "";
   }
+  let catalogueLoaded = false;
+  const details = byId("details");
+  byId("detailClose").onclick = () => details.close();
+  byId("detailPhoto").onclick = function(){
+    this.setAttribute("aria-pressed",this.getAttribute("aria-pressed") !== "true");
+  };
+  function inspectProduct(p){
+    details.dataset.pid = p.id;
+    const photo = byId("detailPhoto");
+    photo.innerHTML = picture(p);
+    photo.hidden = !photo.firstChild;
+    photo.setAttribute("aria-pressed","false");
+    byId("detailName").textContent = p.name;
+    byId("detailUnit").textContent = p.unit;
+    byId("detailPrice").textContent = "₹"+p.price;
+    if (p.mrp > p.price) appendText(byId("detailPrice"),"del","₹"+p.mrp);
+    byId("availability").textContent = !catalogueLoaded ? "Preview prices only. Stock unconfirmed." :
+      p.stock === 0 ? "Sold out" : p.stock > 0 ? "In stock" : "Stock unconfirmed";
+    renderQtyControl(details.querySelector(".qty-slot"),p);
+    const more = byId("related");
+    more.replaceChildren();
+    const matches = PRODUCTS.filter(x=>x.cat===p.cat && x.id!==p.id && x.stock!==0).slice(0,3);
+    if (matches.length) appendText(more,"h3","More in this category");
+    for (const item of matches){
+      const button = document.createElement("button");
+      button.innerHTML = picture(item);
+      appendText(button,"span",item.name+" · "+item.unit);
+      appendText(button,"strong","₹"+item.price);
+      button.onclick = () => inspectProduct(item);
+      more.append(button);
+    }
+    if (!details.open) details.showModal();
+    byId("detailClose").focus();
+    details.scrollTop = 0;
+  }
   function productCard(p){
     const qty = cart[p.id] || 0;
     const card = document.createElement("div");
@@ -433,8 +479,8 @@
     card.innerHTML = `
       ${p.mrp>p.price ? `<span class="badge">${Math.floor((p.mrp-p.price)*100/p.mrp)}% off</span>` : ""}
       <button class="heart" aria-pressed="${saved.has(p.id)}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 6c5-6 14-1 9 6Z"/></svg></button>
-      <div class="picture" aria-hidden="true">${picture(p)}</div>
-      <div class="pname">${p.name}</div>
+      <button class="inspect" aria-haspopup="dialog"><span class="picture">${picture(p)}</span>
+        <span class="pname">${p.name}</span></button>
       <div class="punit">${p.unit}</div>
       <div class="prow">
         <div class="price-block">
@@ -444,6 +490,7 @@
         <div class="qty-slot"></div>
       </div>
     `;
+    card.querySelector(".inspect").onclick = () => inspectProduct(p);
     const heart = card.querySelector(".heart");
     heart.setAttribute("aria-label","Save "+p.name+" to wishlist");
     heart.onclick = () => {
@@ -487,7 +534,13 @@
     const next = Math.max(0, current + delta);
     if (next === 0) delete cart[id]; else cart[id] = next;
     saveCart();
+    const focused = details.open && details.querySelector(".qty-slot").contains(document.activeElement);
+    const adding = focused && document.activeElement.matches(".stepper button:last-child");
     refreshQtyEverywhere(id);
+    if (focused) {
+      const target = adding ? ".stepper button:last-child:enabled" : ".qty-slot button:enabled";
+      (details.querySelector(target) || byId("detailClose")).focus();
+    }
     refreshCartUI();
   }
 
@@ -601,12 +654,9 @@
       document.getElementById("coTotal").textContent = "₹" + grand;
 
       const savings = cartSavings();
-      if (savings > 0){
-        const strip = document.createElement("div");
-        strip.className = "savings-strip";
-        strip.innerHTML = `🎉 You're saving ₹${savings} on this order`;
-        cartFoot.insertBefore(strip, cartFoot.firstChild);
-      }
+      byId("cartSummary").textContent = (savings > 0 ? "₹"+savings+" below MRP · " : "") +
+        (deliveryFee ? "₹"+(FREE_DELIVERY_ABOVE-total)+" more for free delivery" : "Free delivery threshold reached") +
+        " (estimate)";
     }
   }
 
@@ -795,6 +845,12 @@
       const data = await res.json();
       if (Array.isArray(data.products) && data.products.length > 0){
         PRODUCTS = data.products;
+        catalogueLoaded = true;
+        if (details.open) {
+          const current = productById(Number(details.dataset.pid));
+          if (current) inspectProduct(current);
+          else details.close();
+        }
         renderSections();
         refreshCartUI();
       }
@@ -1309,7 +1365,16 @@
       appendText(card,"h4","Basket");
       if (order.items?.length) {
         const list = appendText(card,"ul","");
-        for (const line of order.items) appendText(list,"li",line.name + " · " + line.unit + " × " + line.qty + " at " + money(line.price));
+        for (const line of order.items) {
+          const row = appendText(list,"li",line.name + " · " + line.unit + " × " + line.qty + " at " + money(line.price));
+          const product = catalogueLoaded && productById(line.id);
+          if (product && product.name === line.name && product.unit === line.unit && product.stock > 0) {
+            const again = appendText(row,"button","Buy again · Review ₹"+product.price+" each");
+            again.className = "again";
+            again.setAttribute("aria-haspopup","dialog");
+            again.onclick = () => inspectProduct(product);
+          }
+        }
       } else appendText(card,"p","Item details unavailable.");
       appendText(card,"p","Items " + money(order.itemTotal) + " · Delivery fee " + money(order.deliveryFee));
       appendText(card,"h4","Recorded updates");
