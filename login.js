@@ -1,11 +1,18 @@
-// Set only the public Firebase web app configuration after backend approval.
-const firebaseWebConfig = null;
+// Public Firebase web configuration. Keep local development disconnected.
+const firebaseWebConfig = ["https://shopeazzy.com","https://www.shopeazzy.com"].includes(location.origin) ? {
+  apiKey: "AIzaSyDKbrR8fdF62256brhOc3ifoE8W-Cvxps0",
+  authDomain: "shopeazzy-ee4bd.firebaseapp.com",
+  projectId: "shopeazzy-ee4bd",
+  appId: "1:1062563595591:web:e250b8cf43995b7df07862"
+} : null;
+const phoneEnabled = false;
 
 window.setupLogin = function(api) {
   const el = id => document.getElementById(id);
   const box = el("loginBox");
   const message = text => el("loginMessage").textContent = text;
   let sdk, auth, confirmation, captcha, busy = false, registering = false;
+  el("phoneLogin").hidden = !phoneEnabled;
   const enabled = api && firebaseWebConfig?.projectId && firebaseWebConfig.apiKey &&
     firebaseWebConfig.authDomain && firebaseWebConfig.appId;
 
